@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://checknetsolution.com/sitemap.xml
+
+# LLM Discovery
+# https://checknetsolution.com/llms.txt
+# https://checknetsolution.com/llms-full.txt

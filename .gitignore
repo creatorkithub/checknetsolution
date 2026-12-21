@@ -1,0 +1,6 @@
+node_modules/
+dist/
+Backup/
+.DS_Store
+desktop.ini
+*.log

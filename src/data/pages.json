@@ -1,0 +1,180 @@
+[
+  {
+    "slug": "contact-us",
+    "route": "contact",
+    "legacyPath": "/p/contact-us.html",
+    "title": "Contact us",
+    "updated": "2026-11-03T05:31:05.337Z",
+    "updatedFormatted": "03 Nov 2026",
+    "toc": [
+      {
+        "id": "lets-solve-your-next-challenge",
+        "text": "Let's Solve Your Next Challenge"
+      }
+    ],
+    "html": "<p><!-- Checknet Solution Contact Section Begin --></p>\n<p><span class=\"checknet-contact-badge\">Get In Touch</span></p>\n<h2 id=\"lets-solve-your-next-challenge\">Let's Solve Your Next Challenge</h2>\n<p>Have a complex problem crossing multiple technical domains? Skip the forms and connect with our engineers directly via email.</p>\n<p><a class=\"checknet-email-box\" href=\"mailto:balachandar.app@gmail.com\"></p>\n<p><svg viewbox=\"0 0 24 24\"></p>\n<p><rect height=\"16\" rx=\"2\" width=\"20\" x=\"2\" y=\"4\"></rect></p>\n<path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"></path>\n</svg>\n<p>balachandar.app@gmail.com</p>\n</a>\n<p><span class=\"checknet-footer-note\">Direct response within 24 business hours.</span></p>\n<p><!-- Checknet Solution Contact Section End --></p>"
+  },
+  {
+    "slug": "terms-conditions-terms-of-service",
+    "route": "terms",
+    "legacyPath": "/p/terms-conditions-terms-of-service.html",
+    "title": "Terms & Conditions (Terms of Service)",
+    "updated": "2026-11-04T07:24:10.938Z",
+    "updatedFormatted": "04 Nov 2026",
+    "toc": [
+      {
+        "id": "1-acceptance-of-terms",
+        "text": "1. Acceptance of Terms"
+      },
+      {
+        "id": "2-intellectual-property-and-digital-license",
+        "text": "2. Intellectual Property & Digital License"
+      },
+      {
+        "id": "3-payment-processing-via-third-party-gates",
+        "text": "3. Payment Processing via Third-Party Gates"
+      },
+      {
+        "id": "4-zero-warranty-and-user-responsibility",
+        "text": "4. Zero Warranty & User Responsibility"
+      },
+      {
+        "id": "5-account-and-contact-management",
+        "text": "5. Account and Contact Management"
+      },
+      {
+        "id": "6-modifications-to-services-and-terms",
+        "text": "6. Modifications to Services and Terms"
+      },
+      {
+        "id": "7-governing-law-and-jurisdiction",
+        "text": "7. Governing Law and Jurisdiction"
+      }
+    ],
+    "html": "<p><b>Last Updated:</b> November 4, 2026</p><h2 id=\"1-acceptance-of-terms\">1. Acceptance of Terms</h2><p>By accessing, browsing, or using CheckNetSolution (including all subdomains, tools, and digital resources), you acknowledge that you have read, understood, and agree to be bound by these Terms of Service. If you do not agree to these terms, you must discontinue your use of our platform immediately.</p><h2 id=\"2-intellectual-property-and-digital-license\">2. Intellectual Property &amp; Digital License</h2><p>All informational articles, guides, layouts, and premium document bundles available on this website are the intellectual property of CheckNetSolution.</p><ul><li><u>Single-User License</u>: When you purchase a premium format bundle, you are granted a limited, non-exclusive, non-transferable license for personal or internal business use.</li><li><u>Prohibited Uses</u>: You are strictly prohibited from reselling, redistributing, modifying for public distribution, or copying our template structures to compete with our services.</li></ul><h2 id=\"3-payment-processing-via-third-party-gates\">3. Payment Processing via Third-Party Gates</h2><p>All financial transactions on our platform are processed securely via Peerseek. By purchasing our digital goods, you agree to fulfill the pricing requirements (including applicable payment gateway processing charges or convenience fees) and accept the terms of the Peerseek checkout ecosystem.</p><h2 id=\"4-zero-warranty-and-user-responsibility\">4. Zero Warranty &amp; User Responsibility</h2><p>Our services, layout templates, and multi-domain solutions are provided on an \"as-is\" and \"as-available\" basis without any warranties of any kind, explicit or implied. CheckNetSolution does not guarantee that our document layouts will be accepted by the e-Jagriti portal registry or local consumer commissions on your first attempt. It is your sole responsibility to ensure your filings meet active local administrative requirements.</p><h2 id=\"5-account-and-contact-management\">5. Account and Contact Management</h2><p>Users must provide accurate, current, and complete identification and email details when purchasing digital products or communicating with our desk. We reserve the right to restrict service access or cancel digital delivery if fraudulent payment activity or policy violations are detected.</p><h2 id=\"6-modifications-to-services-and-terms\">6. Modifications to Services and Terms</h2><p>We reserve the right to update, modify, or discontinue any portion of our website content, template packages, pricing, or these Terms of Service at any time without prior notice. Continued use of the platform following updates constitutes full acceptance of the revised terms.</p><h2 id=\"7-governing-law-and-jurisdiction\">7. Governing Law and Jurisdiction</h2><p>These Terms of Service are governed by and construed in accordance with the applicable laws of India. Any disputes arising out of your use of this site or our digital downloads shall be subject to the exclusive jurisdiction of the competent courts in Mumbai, Maharashtra.</p>"
+  },
+  {
+    "slug": "about-us",
+    "route": "about",
+    "legacyPath": "/p/about-us.html",
+    "title": "About us",
+    "updated": "2026-11-04T07:08:37.450Z",
+    "updatedFormatted": "04 Nov 2026",
+    "toc": [
+      {
+        "id": "your-digital-hub-for-multi-domain-problem-solving",
+        "text": "Your Digital Hub for Multi-Domain Problem Solving"
+      },
+      {
+        "id": "who-we-are",
+        "text": "Who We Are"
+      },
+      {
+        "id": "the-multi-domain-advantage",
+        "text": "The Multi-Domain Advantage"
+      },
+      {
+        "id": "our-mission",
+        "text": "Our Mission"
+      }
+    ],
+    "html": "<h2 id=\"your-digital-hub-for-multi-domain-problem-solving\">Your Digital Hub for Multi-Domain Problem Solving</h2>\n<p>At CheckNetSolution, we don’t just offer services, we deliver answers. In a fragmented landscape where users and businesses struggle to navigate disconnected systems, we serve as your unified strategic partner. We bridge the gaps between complex legal procedures and technology sectors, offering a single, powerful hub to diagnose, optimize, and scale your digital operations.</p>\n<h2 id=\"who-we-are\">Who We Are</h2>\n<p>CheckNetSolution is an agile multidisciplinary hub built because modern operational challenges rarely sit inside a single box. By integrating technical design, web innovation, and procedural compliance tracking under one roof, we eliminate cross-vendor friction and replace it with decisive, high-level problem solving.</p>\n<h2 id=\"the-multi-domain-advantage\">The Multi-Domain Advantage</h2>\n<p>Why struggle with multiple single-focus providers when you can centralize your operational strategy? Whether your challenge involves web technical architecture, functional automation systems, or navigating complex filing compliance, we handle it completely under a single unified view.</p>\n<ul><li><u>Legal &amp; Technical Solutions</u>: Streamlining intricate technical layout frameworks and procedural validation requirements.</li><li><u>Web &amp; Software Innovation</u>: Crafting efficient digital products, platform configurations, and database tools optimized for Indian target audiences.</li><li><u>Technical Architecture Design</u>: Isolating hidden root causes, resolving complex system bottlenecks, and designing adaptive workflows.</li></ul>\n<h2 id=\"our-mission\">Our Mission</h2>\n<p>To simplify the complex digital and procedural landscape for our users, providing high-impact, cross-domain answers that allow organizations and individuals to operate smoothly, scale securely, and solve problems correctly the first time.</p>\n<p>\n<p>Connect with the CheckNetSolution Problem-Solving Team</p>\n</p>\n<p><a href=\"mailto:balachandar.app@gmail.com\"></p>\n<p><svg fill=\"none\" height=\"18\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" stroke=\"currentColor\" viewbox=\"0 0 24 24\" width=\"18\" xmlns=\"http://w3.org\"><rect height=\"16\" rx=\"2\" width=\"20\" x=\"2\" y=\"4\"></rect><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"></path></svg></p>\n<p>balachandar.app@gmail.com</p>\n</a>"
+  },
+  {
+    "slug": "refund-payment-policy",
+    "route": "refund-policy",
+    "legacyPath": "/p/refund-payment-policy.html",
+    "title": "Refund & Payment Policy",
+    "updated": "2026-11-04T07:20:31.337Z",
+    "updatedFormatted": "04 Nov 2026",
+    "toc": [
+      {
+        "id": "1-payment-processing-architecture",
+        "text": "1. Payment Processing Architecture"
+      },
+      {
+        "id": "2-modes-of-payment",
+        "text": "2. Modes of Payment"
+      },
+      {
+        "id": "3-absolute-no-refund-policy",
+        "text": "3. Absolute No-Refund Policy"
+      },
+      {
+        "id": "4-technical-delivery-issues-and-product-support",
+        "text": "4. Technical Delivery Issues & Product Support"
+      }
+    ],
+    "html": "<p> Effective Date: November 4, 2026</p><h2 id=\"1-payment-processing-architecture\">1. Payment Processing Architecture</h2><p>All financial transactions for digital downloads, file formats, and templates on CheckNetSolution are securely managed and processed through Peerseek, our authorized third-party payment partner. By initiating a purchase, you agree to abide by the billing terms, transaction guidelines, and user agreements specified by the Peerseek platform.</p><h2 id=\"2-modes-of-payment\">2. Modes of Payment</h2><p>Through our integrated payment setup, we accept a wide array of primary digital modes of payment, including:</p><ul><li><u>UPI</u>: Instantly process transactions via Google Pay, PhonePe, Paytm, BHIM, or any registered banking UPI application.</li><li><u>Cards &amp; NetBanking</u>: Major debit/credit networks and major consumer banking portals.</li></ul><h2 id=\"3-absolute-no-refund-policy\">3. Absolute No-Refund Policy</h2><p>All premium items offered on this website are intangible, downloadable digital file bundles (such as pre-set document formats and templates).</p><ul><li><u>Finality of Sale</u>: Because digital assets are accessible and downloadable instantly upon the completion of a transaction, all sales are strict, absolute, and final.</li><li><u>No Reversals</u>: We do not offer cash refunds, partial credits, or payment reversals under any circumstances once the digital download link has been generated or delivered to your email address.</li></ul><h2 id=\"4-technical-delivery-issues-and-product-support\">4. Technical Delivery Issues &amp; Product Support</h2><p>If you encounter any operational problems during your transaction or filing download, such as a broken link, a truncated download, or an authorization error from the payment gate-our team will resolve it.</p><ul><li><u>Resolution Window</u>: If your payment is processed successfully but you do not receive access to your files within 2 hours, please email your transaction receipt to <b>balachandar.app@gmail.com</b>.</li><li><u>Delivery Fixes</u>: We will manually verify your Peerseek payment log and dispatch a fresh, complete set of the format templates directly to your registered email address.</li></ul>"
+  },
+  {
+    "slug": "disclaimer",
+    "route": "disclaimer",
+    "legacyPath": "/p/disclaimer.html",
+    "title": "Disclaimer",
+    "updated": "2026-11-04T07:15:54.904Z",
+    "updatedFormatted": "04 Nov 2026",
+    "toc": [
+      {
+        "id": "1-general-informational-purposes-only",
+        "text": "1. General Informational Purposes Only"
+      },
+      {
+        "id": "2-advertising-and-adsense-monetization-disclosure",
+        "text": "2. Advertising and AdSense Monetization Disclosure"
+      },
+      {
+        "id": "3-service-limitations-and-template-rejection-risks",
+        "text": "3. Service Limitations and Template Rejection Risks"
+      },
+      {
+        "id": "4-no-professional-client-relationship-or-official-affiliation",
+        "text": "4. No Professional-Client Relationship or Official Affiliation"
+      },
+      {
+        "id": "5-content-complaints-and-grievance-resolution",
+        "text": "5. Content Complaints and Grievance Resolution"
+      },
+      {
+        "id": "6-limitation-of-liability",
+        "text": "6. Limitation of Liability"
+      }
+    ],
+    "html": "<p><b>Effective Date:</b> November 4, 2026</p><h2 id=\"1-general-informational-purposes-only\">1. General Informational Purposes Only</h2><p>All content, tools, templates, and digital resources provided on CheckNetSolution are intended strictly for educational and informational purposes. The solutions provided across our multi-domain channels—including court formatting frameworks, software innovations, and technical tools—do not constitute formal expert, statutory, or professional legal advice.</p><h2 id=\"2-advertising-and-adsense-monetization-disclosure\">2. Advertising and AdSense Monetization Disclosure</h2><p>CheckNetSolution uses third-party advertising networks, including Google AdSense, to serve contextual advertisements across our multi-domain articles and tools. These automated ad networks may collect anonymous data cookies regarding your browsing history to optimize relevant product suggestions. All premium product offerings, such as our downloadable file bundles, are managed separately from our ad publication streams.</p><h2 id=\"3-service-limitations-and-template-rejection-risks\">3. Service Limitations and Template Rejection Risks</h2><p>While CheckNetSolution provides structural template products mapped to local guidelines (such as the consumer commission filing formats), all digital goods are sold as structural layout tools. We cannot and do not guarantee that your compliance documentation will be processed, accepted, or decided in your favor by any registry officer, judicial bench, or administrative authority. You assume full operational responsibility for any case rejections, delays, or procedural updates required by external platforms.</p><h2 id=\"4-no-professional-client-relationship-or-official-affiliation\">4. No Professional-Client Relationship or Official Affiliation</h2><p>Your use of this website, or your downloading of any file formats, template bundles, or configuration guides, does not create an advocate-client, consultant-client, or contractual relationship between you and CheckNetSolution. We are a fully independent entity and maintain no legal affiliation, partnership, or official endorsement with the Mumbai Suburban District Consumer Disputes Redressal Commission, the e-Jagriti portal, or any government body.</p><h2 id=\"5-content-complaints-and-grievance-resolution\">5. Content Complaints and Grievance Resolution</h2><p>We strictly maintain high standards of content value and intellectual property protection. If you find any informational article, user guide, or layout reference on this platform that you believe violates your copyright, privacy, or consumer interests, you may file a direct complaint with our compliance team via email. Submitting an internal complaint notice to our web desk is intended for platform audit purposes to maintain strict guideline compliance and does not constitute formal legal service or statutory notice.</p><h2 id=\"6-limitation-of-liability\">6. Limitation of Liability</h2><p>To the maximum extent permitted by applicable regulations, CheckNetSolution and its operators shall not be held liable for any direct, indirect, incidental, or consequential losses, administrative fees, or legal damages arising out of your access to, use of, or inability to use our tools, contents, or site features.</p>"
+  },
+  {
+    "slug": "privacy-policy",
+    "route": "privacy-policy",
+    "legacyPath": "/p/privacy-policy.html",
+    "title": "Privacy Policy",
+    "updated": "2026-11-04T07:29:05.754Z",
+    "updatedFormatted": "04 Nov 2026",
+    "toc": [
+      {
+        "id": "1-information-collection-and-usage",
+        "text": "1. Information Collection and Usage"
+      },
+      {
+        "id": "2-third-party-payment-processing-via-peerseek",
+        "text": "2. Third-Party Payment Processing via Peerseek"
+      },
+      {
+        "id": "3-google-adsense-and-third-party-advertising",
+        "text": "3. Google AdSense and Third-Party Advertising"
+      },
+      {
+        "id": "4-data-protection-and-retention",
+        "text": "4. Data Protection and Retention"
+      },
+      {
+        "id": "5-third-party-web-links",
+        "text": "5. Third-Party Web Links"
+      },
+      {
+        "id": "6-updates-to-this-privacy-policy",
+        "text": "6. Updates to This Privacy Policy"
+      }
+    ],
+    "html": "<p><b>Effective Date:</b> November 4, 2026</p><h2 id=\"1-information-collection-and-usage\">1. Information Collection and Usage</h2><p>At CheckNetSolution, we collect minimal personal data necessary to deliver our multi-domain services and digital products. When you browse our site, contact us, or purchase a premium format bundle, we may collect:</p><ul><li>Identity Data: Your name, email address, and contact details provided during communication.</li><li>Transaction Logs: Technical transaction details processed through our billing networks (no raw financial data or UPI PINs are ever stored on our servers).</li></ul><h2 id=\"2-third-party-payment-processing-via-peerseek\">2. Third-Party Payment Processing via Peerseek</h2><p>All financial transactions on this website are securely managed through Peerseek. When you purchase a digital layout or template bundle, your payment credentials and processing data are collected directly by Peerseek under their secure, independent privacy frameworks. We only receive confirmation of successful payment to trigger your digital asset delivery.</p><h2 id=\"3-google-adsense-and-third-party-advertising\">3. Google AdSense and Third-Party Advertising</h2><p>This website features third-party contextual advertisements served by Google AdSense. Google uses specialized tracking mechanisms, such as cookies (including the DART cookie), to serve relevant ads based on your visit to CheckNetSolution and other platforms across the internet.</p><ul><li>Data tracking: These cookies collect anonymous browsing metrics and do not track sensitive personal records like your legal name or banking details.</li><li>User Control: You can choose to disable or selectively turn off our cookies or third-party cookies in your browser settings, or manage ad personalization directly via Google’s Ad Settings page.</li></ul><h2 id=\"4-data-protection-and-retention\">4. Data Protection and Retention</h2><p>We implement industry-standard administrative and technical security measures to protect your shared data from unauthorized access or disclosure. We retain your contact information and transaction logs only as long as necessary to provide downloading support, manual email deliveries via <b>balachandar.app@gmail.com</b>, and to fulfill tax compliance requirements under Indian regulations.</p><h2 id=\"5-third-party-web-links\">5. Third-Party Web Links</h2><p>Our articles and compliance guides contain hyperlinks to external portals and government web tools (such as the e-Jagriti portal). CheckNetSolution exercises no administrative control over the privacy architectures, cookie policies, or content structures of these external networks. We advise you to review their individual privacy declarations upon redirection.</p><h2 id=\"6-updates-to-this-privacy-policy\">6. Updates to This Privacy Policy</h2><p>We reserve the right to revise or refresh this Privacy Policy at any time to align with changing digital regulations, payment processing upgrades, or AdSense publisher terms. Any modifications become active immediately upon publication on this page.</p>"
+  }
+]

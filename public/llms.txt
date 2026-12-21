@@ -1,0 +1,26 @@
+# CheckNetSolution
+
+> CheckNetSolution is a multi-domain problem-solving hub offering field-tested guides, practical templates, and free browser tools for everyday tech, networking, digital utilities, governance, and consumer rights.
+
+## Interactive Tools
+- [Consumer Court Fee Calculator](https://checknetsolution.com/tools/fee-calculator/): Calculate exact District, State, or National Commission filing fees under official G.S.R. 892(E) rules.
+- [Mumbai Suburban Jurisdiction Checker](https://checknetsolution.com/tools/jurisdiction-checker/): Search any Mumbai locality to confirm Bandra East vs South Mumbai jurisdiction & copy the exact court header.
+- [Filing Checklist & Revert Reply Builder](https://checknetsolution.com/tools/filing-checklist/): Track your 5-document e-Jagriti kit with saved progress and generate copy-ready replies for scrutiny remarks.
+- [India Pincode Finder](https://checknetsolution.com/tools/pincode-finder/): Instantly look up any 6-digit Indian PIN code or area name for official post office branch, district & delivery status.
+
+## Guides (10)
+- [Understanding Mumbai Suburban Consumer Court Jurisdiction: The Bandra East Filing Guide](https://checknetsolution.com/posts/understanding-mumbai-suburban-consumer-court-jurisdiction/): Download the Mumbai Suburban Consumer Court complaint format bundle. Ready-to-use Word & Excel templates optimized for Bandra East court filing!
+- [Demystifying Consumer Court Fees in India: The Complete Fee Schedule Guide for e-Jagriti](https://checknetsolution.com/posts/consumer-court-fee-schedule-india/): Complete consumer court fee breakdown under notification G.S.R. 892(E) across India's District, State, and National Commissions.
+- [How to File Mumbai Suburban e-Jagriti Consumer Case Safely (No Lawyer Needed)](https://checknetsolution.com/posts/file-ejagriti-consumer-complaint-mumbai-suburban-without-lawyer/): File e-Jagriti consumer complaints in Mumbai Suburban without a lawyer. Avoid rejections with our verified formatting bundle.
+- [How to Set Up Your Consumer Court Index and Pagination Logic (e-Jagriti)](https://checknetsolution.com/posts/consumer-court-index-pagination-logic/): Master consumer court filing! Learn the exact index table format and sub-section pagination logic to arrange your legal packets correctly.
+- [How to Fill a Proforma for Filing a Consumer Complaint (e-Jagriti)](https://checknetsolution.com/posts/how-to-fill-proforma-for-filing-consumer-complaint/): Confused by consumer court paperwork? Learn how to fill out the official filing Proforma step-by-step with this simple, beginner-friendly guide.
+- [How to Write a Gist of Complaint / Synopsis (e-Jagriti)](https://checknetsolution.com/posts/gist-of-complaint-guide-beginners/): Learn how to write a simple, one-page Gist of Complaint or Synopsis for consumer court without any confusing legal jargon. Perfect for beginners!
+- [How to File a Consumer Complaint with a Notarised Affidavit (e-Jagriti Guide)](https://checknetsolution.com/posts/consumer-complaint-notarised-affidavit-guide/): Learn the 4 essential documents needed to file a consumer court case, including the notarised affidavit. Get our ready-to-use format bundle!
+- [How to Fix "Please file your consumer complaint in proper format" on e-Jagriti](https://checknetsolution.com/posts/fix-ejagriti-please-file-your-consumer-complaint-in-proper-format-error/): Fix e-Jagriti revert "file complaint in proper format". Get the layout rules & templates for Mumbai Suburban Consumer Court to clear your case.
+- [What to Do If Your e-Jagriti Application Gets Reverted (Understanding Scrutiny Remarks)](https://checknetsolution.com/posts/e-jagriti-application-reverted-how-to-fix-scrutiny-remarks/): Application reverted on e-Jagriti? Learn how to find scrutiny remarks, fix formatting errors, and resubmit your consumer case safely.
+- [District Consumer Court e-Jagriti | Download Format Bundle (Mumbai Suburban & Maharashtra)](https://checknetsolution.com/posts/district-consumer-court-e-jagriti-download-format-bundle/): Download 5 editable Word (.docx) templates structured for e-Jagriti consumer court filing in Mumbai Suburban & Maharashtra: Index, Proforma, Synopsis, Memo of Parties, and Complaint with Affidavit.
+
+## Policies & Info
+- [About](https://checknetsolution.com/about/)
+- [Contact](https://checknetsolution.com/contact/)
+- [Full Corpus](https://checknetsolution.com/llms-full.txt)

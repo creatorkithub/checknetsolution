@@ -1,0 +1,1604 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SITE, TOOLS } from '../src/data/site.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, '..');
+
+// Ensure trailing slash on base (e.g., '/' for custom domain, '/CheckNetSolution/' for project GH Pages)
+function normalizeBase(raw) {
+  let b = (raw || '/').trim();
+  if (!b.startsWith('/')) b = '/' + b;
+  if (!b.endsWith('/')) b += '/';
+  return b;
+}
+
+const BASE = normalizeBase(process.env.SITE_BASE || '/');
+
+const posts = JSON.parse(fs.readFileSync(path.join(rootDir, 'src', 'data', 'posts.json'), 'utf8'));
+const pages = JSON.parse(fs.readFileSync(path.join(rootDir, 'src', 'data', 'pages.json'), 'utf8'));
+
+function writeFile(relPath, content) {
+  const full = path.join(rootDir, relPath);
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.writeFileSync(full, content, 'utf8');
+}
+
+function escapeAttr(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function stripTags(html = '') {
+  return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function absoluteUrl(route = '') {
+  const clean = route.replace(/^\/+/, '');
+  return `${SITE.url}/${clean}`;
+}
+
+// =========================================================================
+// Reusable HTML Components
+// =========================================================================
+function renderFeeCalculatorWidget(compact = false) {
+  return `
+<div class="${compact ? 'tool-embed' : 'tool-shell glass'}" data-fee-calc>
+  ${compact ? '<h3 style="margin:0 0 6px;font-family:var(--font-heading)">⚡ Interactive G.S.R. 892(E) Fee Calculator</h3><p style="margin:0 0 14px;font-size:0.9rem;color:var(--text-muted)">Enter the value of goods or services paid to check your exact commission &amp; filing fee instantly.</p>' : ''}
+  <label class="tool-label" for="${compact ? 'fee-in-embed' : 'fee-in-main'}">Value of Goods / Services Paid as Consideration (₹)</label>
+  <input id="${compact ? 'fee-in-embed' : 'fee-in-main'}" class="input fee-input" type="number" min="0" step="1000" value="350000" placeholder="Enter amount in rupees (e.g., 350000)" />
+  <div class="chip-row">
+    <button type="button" class="chip" data-preset="25000">₹25,000</button>
+    <button type="button" class="chip" data-preset="150000">₹1.5 Lakh</button>
+    <button type="button" class="chip" data-preset="500000">₹5 Lakh (Max Free)</button>
+    <button type="button" class="chip" data-preset="1200000">₹12 Lakh</button>
+    <button type="button" class="chip" data-preset="3500000">₹35 Lakh</button>
+    <button type="button" class="chip" data-preset="7500000">₹75 Lakh</button>
+    <button type="button" class="chip" data-preset="30000000">₹3 Crore</button>
+  </div>
+  <div class="result-grid">
+    <div class="result-tile">
+      <div class="rt-label">Commission Level</div>
+      <div class="rt-value fee-out-level">District Commission</div>
+    </div>
+    <div class="result-tile fee-tile-amount highlight-free">
+      <div class="rt-label">Court Fee Payable</div>
+      <div class="rt-value fee-out-amount">NIL (Free)</div>
+    </div>
+    <div class="result-tile">
+      <div class="rt-label">Official Slab</div>
+      <div class="rt-value fee-out-range" style="font-size:1.15rem">Up to ₹5 Lakh</div>
+    </div>
+  </div>
+  <div class="tier-bar">
+    <div class="tier-seg active-free" data-tier="district">District (≤ ₹50L)</div>
+    <div class="tier-seg" data-tier="state">State (₹50L – ₹2Cr)</div>
+    <div class="tier-seg" data-tier="national">National (&gt; ₹2Cr)</div>
+  </div>
+  <div class="callout fee-note" style="margin:16px 0 0"></div>
+</div>`;
+}
+
+const FEE_TABLE_HTML = `
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:12%">Sl. No.</th>
+        <th style="width:62%">Value of Goods or Services Paid as Consideration</th>
+        <th style="width:26%;text-align:right">Fee Payable</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="table-group-row"><td colspan="3">District Commission (Up to ₹50 Lakh)</td></tr>
+      <tr class="row-free"><td>(1)</td><td>Up to ₹5,00,000 (Five Lakh)</td><td style="text-align:right"><span class="pill-free">Nil (Free)</span></td></tr>
+      <tr><td>(2)</td><td>Above ₹5 Lakh and up to ₹10 Lakh</td><td style="text-align:right"><strong>₹200</strong></td></tr>
+      <tr><td>(3)</td><td>Above ₹10 Lakh and up to ₹20 Lakh</td><td style="text-align:right"><strong>₹400</strong></td></tr>
+      <tr><td>(4)</td><td>Above ₹20 Lakh and up to ₹50 Lakh</td><td style="text-align:right"><strong>₹1,000</strong></td></tr>
+      <tr class="table-group-row"><td colspan="3">State Commission (₹50 Lakh to ₹2 Crore)</td></tr>
+      <tr><td>(5)</td><td>Above ₹50 Lakh and up to ₹1 Crore</td><td style="text-align:right"><strong>₹2,000</strong></td></tr>
+      <tr><td>(6)</td><td>Above ₹1 Crore and up to ₹2 Crore</td><td style="text-align:right"><strong>₹2,500</strong></td></tr>
+      <tr class="table-group-row"><td colspan="3">National Commission (Above ₹2 Crore)</td></tr>
+      <tr><td>(7)</td><td>Above ₹2 Crore and up to ₹4 Crore</td><td style="text-align:right"><strong>₹3,000</strong></td></tr>
+      <tr><td>(8)</td><td>Above ₹4 Crore and up to ₹6 Crore</td><td style="text-align:right"><strong>₹4,000</strong></td></tr>
+      <tr><td>(9)</td><td>Above ₹6 Crore and up to ₹8 Crore</td><td style="text-align:right"><strong>₹5,000</strong></td></tr>
+      <tr><td>(10)</td><td>Above ₹8 Crore and up to ₹10 Crore</td><td style="text-align:right"><strong>₹6,000</strong></td></tr>
+      <tr><td>(11)</td><td>Above ₹10 Crore</td><td style="text-align:right"><strong>₹7,500</strong></td></tr>
+    </tbody>
+  </table>
+</div>`;
+
+const INDEX_TABLE_HTML = `
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:14%">Sr. No.</th>
+        <th style="width:60%">Description of Documents</th>
+        <th style="width:26%">Page No.</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Gist of Complaint / Synopsis</td><td>1</td></tr>
+      <tr><td>2</td><td>Proforma for Filing Complaint</td><td>1 – 3</td></tr>
+      <tr><td>3</td><td>Main Consumer Complaint Text</td><td>1 – 5</td></tr>
+      <tr><td>4</td><td>Supporting Affidavit (Notarised)</td><td>1 – 2</td></tr>
+      <tr><td>5</td><td>List of Documents (Evidence Packets)</td><td>1 – 10</td></tr>
+      <tr><td>6</td><td>Vakalatnama / Authorization Form</td><td>N/A</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout">
+  <strong>Note:</strong> If an item in your index is marked <strong>"N/A" (Not Applicable)</strong>, such as a Vakalatnama when filing in person without a lawyer, do not insert a blank sheet. Skip directly to the next document packet.
+</div>`;
+
+const SYNOPSIS_TEMPLATE_HTML = `
+<div class="paper-preview">
+  <div class="paper-toolbar">
+    <span>📄 Editable Court Synopsis Layout Preview (1 Page)</span>
+    <button type="button" class="btn btn-secondary btn-sm" id="copy-synopsis-btn">Copy Template Text</button>
+  </div>
+  <div class="paper-sheet" id="synopsis-template-text">
+    <div class="paper-page-num">Synopsis - Page 1</div>
+    <div class="paper-court">BEFORE THE HON'BLE DISTRICT CONSUMER DISPUTES REDRESSAL COMMISSION,<br/>[MUMBAI SUBURBAN DISTRICT, BANDRA (EAST)]</div>
+    <div class="paper-row"><span>[Your Full Name]</span><strong>... Complainant</strong></div>
+    <div style="margin:10px 0 10px 18px;font-weight:700">VERSUS</div>
+    <div class="paper-row"><span>[Company / Opposite Party Name]</span><strong>... Respondent</strong></div>
+    <div class="paper-banner">GIST OF THE COMPLAINT / SYNOPSIS</div>
+    <p><strong>1. BRIEF FACTS:</strong><br/>The Complainant purchased a [Product / Service Name] from the Respondent on [DD/MM/YYYY] for ₹[Amount]. Within [Number] days, the product/service developed a severe defect/deficiency. Despite multiple written complaints and a formal notice, the Respondent failed to resolve the issue or provide a refund.</p>
+    <p><strong>2. IMPORTANT TIMELINE:</strong><br/>• [DD/MM/YYYY]: Date of purchase &amp; invoice generation.<br/>• [DD/MM/YYYY]: Defect / deficiency first occurred.<br/>• [DD/MM/YYYY]: Written complaint emailed to customer care.<br/>• [DD/MM/YYYY]: Final legal notice served to the Respondent.</p>
+    <p><strong>3. RELIEF CLAIMED:</strong><br/>• Direction to refund ₹[Amount] with applicable interest.<br/>• Compensation of ₹[Amount] for mental agony and harassment.<br/>• Litigation expenses of ₹[Amount].</p>
+    <div class="paper-sign">
+      <div><strong>Place:</strong> [Your City]<br/><strong>Date:</strong> [DD/MM/YYYY]</div>
+      <div style="text-align:right;min-width:190px"><strong>Filed By:</strong><div style="border-top:1px solid #222;margin-top:34px;padding-top:4px"><strong>[Your Signature]</strong><br/><small>(Complainant-in-Person)</small></div></div>
+    </div>
+  </div>
+</div>`;
+
+const BUNDLE_CARD_HTML = `
+<div class="bundle-card">
+  <span class="pill pill-emerald">Optional Time-Saving Kit</span>
+  <h3>Consumer Complaint Format &amp; Document Filing Bundle</h3>
+  <p>Skip manual layout trial-and-error. Get all <strong>5 editable Word (.docx) templates</strong> structured for District Consumer Commissions: Index, Proforma, Synopsis, Memo of Parties, and Main Complaint with Notarised Affidavit.</p>
+  <div class="bundle-perks">
+    <span>✓ Non-Technical Friendly</span>
+    <span>✓ Instant Digital Download</span>
+    <span>✓ Court-Ready Margins</span>
+    <span>✓ UPI / Cards / NetBanking</span>
+  </div>
+  <div class="bundle-actions">
+    <a href="${SITE.bundleUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-lg">Get All 5 Word Templates (${SITE.bundlePrice}) →</a>
+    <a href="${BASE}tools/filing-checklist/" class="btn btn-secondary btn-lg">Use Free Checklist First</a>
+  </div>
+  <small style="color:var(--text-soft);font-size:0.78rem">Secure checkout via Peerseek. Structural layout templates only, not legal advice.</small>
+</div>`;
+
+const DISCLAIMER_HTML = `
+<div class="disclaimer-box">
+  <strong>⚖️ Educational &amp; Multi-Domain Disclaimer</strong>
+  The guides, interactive tools, and templates on <strong>${SITE.name}</strong> are published strictly for educational and informational purposes. ${SITE.name} is an independent platform and is not a law firm, advocate, or affiliated with any court, consumer commission, the e-Jagriti portal, India Post, or any government body. Always verify critical procedures, statutory rules, and technical configurations against official sources or a qualified professional before acting. <a href="${BASE}disclaimer/">Read the full Disclaimer →</a>
+</div>`;
+
+function renderLayout({
+  title,
+  description,
+  route,
+  activeNav = '',
+  body,
+  ogType = 'website',
+  ogImage = 'images/consumer-court-infographic.jpg',
+  jsonLd = [],
+  includeToolsJs = false,
+  isArticle = false,
+  robots = ''
+}) {
+  const canonical = absoluteUrl(route);
+  const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+  const ogImgAbs = absoluteUrl(ogImage);
+  const robotsMeta = robots ? `\n  <meta name="robots" content="${escapeAttr(robots)}" />` : '';
+  const schemas = jsonLd
+    .map((obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`)
+    .join('\n  ');
+
+  const navLink = (href, label, key) =>
+    `<li><a href="${BASE}${href}" class="${activeNav === key ? 'active' : ''}">${label}</a></li>`;
+
+  // Note: relative script/css imports resolve cleanly with Vite; count directory segments only
+  const dirOnly = route.replace(/^\/+|\/+$/g, '').replace(/[^/]+\.html$/i, '').replace(/\/+$/, '');
+  const depth = dirOnly ? dirOnly.split('/').filter(Boolean).length : 0;
+  const relPrefix = depth === 0 ? './' : '../'.repeat(depth);
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="cns-base" content="${BASE}" />
+  <title>${escapeAttr(fullTitle)}</title>
+  <meta name="description" content="${escapeAttr(description)}" />${robotsMeta}
+  <meta name="google-adsense-account" content="ca-${SITE.adsensePubId}" />
+  <link rel="canonical" href="${canonical}" />
+  <link rel="icon" type="image/svg+xml" href="${BASE}favicon.svg" />
+  <link rel="icon" href="${BASE}favicon.ico" sizes="any" />
+  <link rel="alternate" type="application/rss+xml" title="${SITE.name} RSS Feed" href="${BASE}rss.xml" />
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:site_name" content="${SITE.name}" />
+  <meta property="og:type" content="${ogType}" />
+  <meta property="og:title" content="${escapeAttr(fullTitle)}" />
+  <meta property="og:description" content="${escapeAttr(description)}" />
+  <meta property="og:url" content="${canonical}" />
+  <meta property="og:image" content="${ogImgAbs}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escapeAttr(fullTitle)}" />
+  <meta name="twitter:description" content="${escapeAttr(description)}" />
+  <meta name="twitter:image" content="${ogImgAbs}" />
+
+  <!-- Prevent theme flash -->
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('cns_theme_v1');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch(e){}
+    })();
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="${relPrefix}src/styles/main.css" />
+  ${schemas}
+
+  <!-- Production-only GA4 & AdSense (skips localhost) -->
+  <script>
+    if (location.hostname === 'checknetsolution.com' || location.hostname === 'www.checknetsolution.com') {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=${SITE.ga4Id}';
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '${SITE.ga4Id}');${robots === 'noindex' ? '' : `
+      var ad = document.createElement('script');
+      ad.async = true;
+      ad.crossOrigin = 'anonymous';
+      ad.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${SITE.adsensePubId}';
+      document.head.appendChild(ad);`}
+    }
+  </script>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  ${isArticle ? '<div id="reading-progress" aria-hidden="true"></div>' : ''}
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="${BASE}" class="brand" aria-label="${SITE.name} Home">
+        <span class="brand-mark">C</span>
+        <span>CheckNet<span class="accent">Solution</span></span>
+      </a>
+
+      <ul class="nav-links">
+        ${navLink('', 'Home', 'home')}
+        ${navLink('articles/', 'Guides', 'articles')}
+        ${navLink('tools/', 'Free Tools', 'tools')}
+        ${navLink('about/', 'About', 'about')}
+        ${navLink('contact/', 'Contact', 'contact')}
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="search-trigger" data-open-search aria-label="Search guides and tools">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="search-label">Search</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <a href="${BASE}articles/?cat=saved" class="icon-btn" title="Saved Guides" aria-label="Saved Guides" style="position:relative;width:auto;padding:0 10px;gap:4px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span class="bookmark-count" style="display:none">0</span>
+        </a>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle theme"></button>
+        <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile Navigation">
+    <a href="${BASE}">Home</a>
+    <a href="${BASE}articles/">All Guides (${posts.length})</a>
+    <a href="${BASE}tools/">Free Interactive Tools (${TOOLS.length})</a>
+    <a href="${BASE}about/">About &amp; Standards</a>
+    <a href="${BASE}contact/">Contact</a>
+  </nav>
+
+  <main>
+    ${body}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="${BASE}" class="brand">
+            <span class="brand-mark">C</span>
+            <span>CheckNet<span class="accent">Solution</span></span>
+          </a>
+          <p>${SITE.tagline} Practical, field-tested guides, templates, and free digital utilities across tech, networking, governance, consumer rights, and everyday problem solving.</p>
+          <p style="font-size:0.82rem;margin-top:10px">Built with static performance for GitHub Pages · <a href="${BASE}rss.xml">RSS Feed</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>Guides</h4>
+          <a href="${BASE}articles/">All ${posts.length} Guides</a>
+          <a href="${BASE}posts/file-ejagriti-consumer-complaint-mumbai-suburban-without-lawyer/">File Without a Lawyer</a>
+          <a href="${BASE}posts/consumer-court-fee-schedule-india/">Court Fee Schedule</a>
+          <a href="${BASE}posts/e-jagriti-application-reverted-how-to-fix-scrutiny-remarks/">Fix Reverted Case</a>
+        </div>
+        <div class="footer-col">
+          <h4>Free Tools</h4>
+          ${TOOLS.map((t) => `<a href="${BASE}tools/${t.slug}/">${t.title}</a>`).join('\n          ')}
+        </div>
+        <div class="footer-col">
+          <h4>Policies &amp; Info</h4>
+          <a href="${BASE}about/">About Us</a>
+          <a href="${BASE}contact/">Contact Us</a>
+          <a href="${BASE}privacy-policy/">Privacy Policy</a>
+          <a href="${BASE}terms/">Terms of Service</a>
+          <a href="${BASE}refund-policy/">Refund Policy</a>
+          <a href="${BASE}disclaimer/">Legal Disclaimer</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; ${SITE.year} ${SITE.name}. Maintained by ${SITE.author.name}.</span>
+        <span>Independent multi-domain educational hub. Solutions are informational and not professional legal advice.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Global Search Modal (Ctrl+K) -->
+  <div class="modal-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-label="Search CheckNetSolution">
+    <div class="search-modal">
+      <div class="search-modal-top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-soft)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="global-search-input" placeholder="Search guides, errors, fees, pincode, checklist…" autocomplete="off" />
+        <kbd style="font-family:var(--font-mono);font-size:0.74rem;padding:3px 7px;border-radius:6px;border:1px solid var(--border);color:var(--text-soft)">ESC</kbd>
+      </div>
+      <div class="search-modal-results" id="global-search-results"></div>
+      <div class="search-modal-foot">
+        <span>Use ↑ ↓ arrows to navigate · Enter to open</span>
+        <span>Powered by local instant index</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox-backdrop" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="" />
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Scroll to Top -->
+  <button type="button" id="scroll-top-btn" aria-label="Scroll to top">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script type="module" src="${relPrefix}src/js/app.js"></script>
+  ${includeToolsJs ? `<script type="module" src="${relPrefix}src/js/tools.js"></script>` : ''}
+</body>
+</html>`;
+}
+
+function renderPostCard(post) {
+  const searchBlob = `${post.title} ${post.excerpt} ${post.category} ${post.labels.join(' ')}`.replace(/"/g, '&quot;');
+  return `
+<article class="post-card glass reveal" data-category="${escapeAttr(post.category)}" data-slug="${post.slug}" data-search="${searchBlob}">
+  <div class="post-card-media">
+    <a href="${BASE}posts/${post.slug}/" aria-label="${escapeAttr(post.title)}">
+      <img src="${BASE}${post.cover}" alt="${escapeAttr(post.coverAlt)}" loading="lazy" />
+    </a>
+    <span class="post-card-series">${post.seriesLabel}</span>
+    <button type="button" class="post-card-bookmark" data-bookmark="${post.slug}" aria-label="Save guide"></button>
+  </div>
+  <div class="post-card-body">
+    <div class="post-card-meta">
+      <span class="pill pill-${post.badgeColor}">${post.category}</span>
+      <span>${post.publishedFormatted} · ${post.readingTime} min</span>
+    </div>
+    <h3 class="post-card-title"><a href="${BASE}posts/${post.slug}/">${post.title}</a></h3>
+    <p class="post-card-excerpt">${post.excerpt}</p>
+    <div class="post-card-foot">
+      <a href="${BASE}posts/${post.slug}/" class="read-link">Read Guide →</a>
+      <span style="color:var(--text-soft);font-size:0.78rem;font-weight:500">${post.faqs.length ? `${post.faqs.length} FAQs` : 'Step-by-Step'}</span>
+    </div>
+  </div>
+</article>`;
+}
+
+function renderToolCard(tool) {
+  return `
+<a href="${BASE}tools/${tool.slug}/" class="tool-card glass reveal">
+  <div class="tool-icon ${tool.accent}">${tool.icon}</div>
+  <span class="pill pill-${tool.accent}" style="align-self:flex-start">${tool.badge}</span>
+  <h3>${tool.title}</h3>
+  <p>${tool.shortDesc}</p>
+  <div class="tool-card-meta">
+    <span>${tool.stats}</span>
+    <span style="color:var(--cyan);font-weight:700">Open Tool →</span>
+  </div>
+</a>`;
+}
+
+// =========================================================================
+// 1. Homepage
+// =========================================================================
+const featuredPosts = [
+  posts.find((p) => p.slug === 'file-ejagriti-consumer-complaint-mumbai-suburban-without-lawyer'),
+  posts.find((p) => p.slug === 'consumer-court-fee-schedule-india'),
+  posts.find((p) => p.slug === 'e-jagriti-application-reverted-how-to-fix-scrutiny-remarks'),
+  posts.find((p) => p.slug === 'understanding-mumbai-suburban-consumer-court-jurisdiction'),
+  posts.find((p) => p.slug === 'consumer-court-index-pagination-logic'),
+  posts.find((p) => p.slug === 'fix-ejagriti-please-file-your-consumer-complaint-in-proper-format-error')
+].filter(Boolean);
+
+writeFile(
+  'index.html',
+  renderLayout({
+    title: `${SITE.name} | Multi-Domain Solutions, Guides & Free Tools`,
+    description: SITE.description,
+    route: '',
+    activeNav: 'home',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: SITE.name,
+        url: SITE.url,
+        description: SITE.description,
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${SITE.url}/articles/?q={search_term_string}`,
+          'query-input': 'required name=search_term_string'
+        }
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: SITE.name,
+        url: SITE.url,
+        founder: { '@type': 'Person', name: SITE.author.name },
+        email: SITE.email
+      }
+    ],
+    body: `
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">✦ Multi-Domain Problem-Solving Hub</span>
+    <h1>${SITE.heroTitleLine1}<br/><span class="gradient-text">${SITE.heroTitleLine2}</span></h1>
+    <p class="hero-sub">Practical, field-tested guides and free browser tools to help you solve everyday challenges, spanning <strong>consumer rights, government portals, tech, networking, and digital utilities</strong>.</p>
+    <div class="hero-cta">
+      <a href="${BASE}articles/" class="btn btn-primary btn-lg">Explore All ${posts.length} Guides →</a>
+      <a href="${BASE}tools/" class="btn btn-secondary btn-lg">Open Free Tools Hub</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card glass">
+        <span class="stat-val gradient-text">${posts.length}</span>
+        <span class="stat-label">Published Guides</span>
+      </div>
+      <div class="stat-card glass">
+        <span class="stat-val" style="color:var(--cyan)">${TOOLS.length}</span>
+        <span class="stat-label">Free Interactive Tools</span>
+      </div>
+      <div class="stat-card glass">
+        <span class="stat-val" style="color:var(--emerald)">Multi</span>
+        <span class="stat-label">Domain Solutions Hub</span>
+      </div>
+      <div class="stat-card glass">
+        <span class="stat-val" style="color:#a78bfa">Fast</span>
+        <span class="stat-label">Static &amp; Clean UX</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Domains <span class="gradient-text">We Solve For</span></h2>
+        <p>Built to grow across every practical problem area, starting with our flagship consumer rights series and expanding into tech, networking, and everyday utilities.</p>
+      </div>
+    </div>
+    <div class="grid-4">
+      <a href="${BASE}articles/" class="tool-card glass reveal">
+        <div class="tool-icon emerald">⚖</div>
+        <span class="pill pill-emerald" style="align-self:flex-start">${posts.length} Guides Live</span>
+        <h3>Consumer &amp; Civic Processes</h3>
+        <p>Step-by-step filing guides, official fee breakdowns, and document formatting solutions for portals like e-Jagriti.</p>
+      </a>
+      <a href="${BASE}tools/" class="tool-card glass reveal">
+        <div class="tool-icon cyan">⚙</div>
+        <span class="pill pill-cyan" style="align-self:flex-start">${TOOLS.length} Tools Live</span>
+        <h3>Free Digital Utilities</h3>
+        <p>Instant browser-based calculators, checklists, template builders, and India Pincode lookup with no sign-up required.</p>
+      </a>
+      <a href="${BASE}articles/" class="tool-card glass reveal">
+        <div class="tool-icon indigo">⌘</div>
+        <span class="pill pill-indigo" style="align-self:flex-start">Expanding Hub</span>
+        <h3>Tech, Web &amp; Networking</h3>
+        <p>Practical troubleshooting, web architecture notes, system fixes, and configuration walkthroughs as new posts publish.</p>
+      </a>
+      <a href="${BASE}contact/" class="tool-card glass reveal">
+        <div class="tool-icon amber">✦</div>
+        <span class="pill pill-amber" style="align-self:flex-start">Reader Requests</span>
+        <h3>Everyday Solutions</h3>
+        <p>Stuck on a confusing portal, error message, or workflow? Send a topic request and we'll turn it into a clear guide.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Free <span class="gradient-text">Interactive Tools</span></h2>
+        <p>Run practical lookups, calculators, and checklists right in your browser. Built for speed and everyday use.</p>
+      </div>
+      <a href="${BASE}tools/" class="btn btn-secondary btn-sm">View Tools Hub →</a>
+    </div>
+    <div class="grid-4">
+      ${TOOLS.map(renderToolCard).join('\n')}
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="series-banner glass reveal">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px">
+        <div>
+          <span class="pill pill-cyan" style="margin-bottom:10px">Featured Series • Consumer Rights</span>
+          <h2 style="font-family:var(--font-heading);font-size:clamp(1.45rem,2.5vw,2rem);font-weight:800">e-Jagriti Filing Roadmap (Parts 1–10)</h2>
+          <p style="color:var(--text-muted);margin-top:6px;max-width:660px">Our first complete multi-part series. Follow it step by step from jurisdiction checks to fixing scrutiny remarks.</p>
+        </div>
+        <a href="${BASE}posts/${posts[0].slug}/" class="btn btn-primary btn-sm">Start at Part 1 →</a>
+      </div>
+      <div class="series-steps">
+        ${posts
+          .map(
+            (p, idx) => `
+          <a href="${BASE}posts/${p.slug}/" class="series-step">
+            <span class="series-step-num">${String(idx + 1).padStart(2, '0')} • ${p.category}</span>
+            <span class="series-step-title">${p.shortTitle}</span>
+          </a>`
+          )
+          .join('\n')}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Featured <span class="gradient-text">Step-by-Step Guides</span></h2>
+        <p>Every guide migrated directly from CheckNetSolution with clean formatting, local high-res evidence photos, and print-ready layout.</p>
+      </div>
+      <a href="${BASE}articles/" class="btn btn-secondary btn-sm">See All ${posts.length} Guides →</a>
+    </div>
+    <div class="grid-3">
+      ${featuredPosts.map(renderPostCard).join('\n')}
+    </div>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="bundle-card" style="border-color:rgba(0,229,255,0.35);background:linear-gradient(135deg,rgba(0,229,255,0.08),rgba(124,92,255,0.07))">
+      <span class="pill pill-cyan">Multi-Domain Solutions</span>
+      <h3>Have a Real-World Problem You Want Solved?</h3>
+      <p>CheckNetSolution publishes clear, step-by-step guides across tech, networking, digital utilities, governance, and everyday issues. No fluff, no generic filler. Suggest a topic anytime.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
+        <a href="${BASE}contact/" class="btn btn-primary btn-lg">Suggest a Guide Topic →</a>
+        <a href="${BASE}about/" class="btn btn-secondary btn-lg">Our Editorial Approach</a>
+      </div>
+    </div>
+  </div>
+</section>`
+  })
+);
+
+// =========================================================================
+// 2. Articles Catalog Page
+// =========================================================================
+const categories = ['all', ...new Set(posts.map((p) => p.category)), 'saved'];
+writeFile(
+  'articles/index.html',
+  renderLayout({
+    title: 'All Guides & Practical Solutions',
+    description: 'Search, filter, and bookmark field-tested CheckNetSolution guides across tech, networking, digital utilities, governance, and consumer rights.',
+    route: 'articles/',
+    activeNav: 'articles',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'CheckNetSolution Guides Library',
+        url: absoluteUrl('articles/'),
+        description: SITE.description
+      }
+    ],
+    body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="${BASE}">Home</a><span class="sep">/</span><span>All Guides</span>
+    </nav>
+    <span class="eyebrow">Knowledge Library</span>
+    <h1>All Guides &amp; <span class="gradient-text">Practical Solutions</span></h1>
+    <p>Search, filter by category, or bookmark guides locally. Categories update automatically as new topics are published across tech, digital tools, governance, and consumer rights.</p>
+  </div>
+</section>
+
+<section class="container" style="padding-bottom:64px">
+  <div class="filter-bar glass">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="catalog-search" class="input with-icon" placeholder="Search guides, e.g. revert, affidavit, fees…" aria-label="Filter guides" />
+    </div>
+    <div class="filter-pills">
+      ${categories
+        .map((c) => {
+          const label = c === 'all' ? 'All Guides' : c === 'saved' ? '★ Saved' : c;
+          return `<button type="button" class="filter-btn ${c === 'all' ? 'active' : ''}" data-filter="${escapeAttr(c)}">${label}</button>`;
+        })
+        .join('\n      ')}
+    </div>
+  </div>
+  <p id="catalog-count" style="font-size:0.86rem;color:var(--text-soft);margin-bottom:18px"></p>
+
+  <div class="grid-3" id="catalog-grid">
+    ${posts.map(renderPostCard).join('\n')}
+  </div>
+
+  <div class="empty-state glass" id="catalog-empty" style="display:none;margin-top:20px">
+    <h3>No matching guides found</h3>
+    <p style="color:var(--text-muted);margin-top:8px">Try clearing your search query or switching to "All Guides".</p>
+  </div>
+</section>`
+  })
+);
+
+// =========================================================================
+// 3. Individual Article Pages (all 10 real Blogger posts)
+// =========================================================================
+posts.forEach((post, idx) => {
+  const prevPost = idx > 0 ? posts[idx - 1] : null;
+  const nextPost = idx < posts.length - 1 ? posts[idx + 1] : null;
+  const related = posts.filter((p) => p.slug !== post.slug).slice(0, 4);
+
+  // Render Quick Summary + Matched Free Interactive Tool CTA
+  const summaryHtml = post.summary
+    ? `<div class="quick-summary"><strong>Quick Takeaway</strong>${post.summary}</div>`
+    : '';
+  const toolCtaHtml = post.toolCta
+    ? `<div class="inline-tool-cta">
+        <div>
+          <span class="pill pill-cyan">${post.toolCta.badge}</span>
+          <h4>${post.toolCta.title}</h4>
+          <p>${post.toolCta.desc}</p>
+        </div>
+        <a href="${BASE}tools/${post.toolCta.slug}/" class="btn btn-primary btn-sm">${post.toolCta.button}</a>
+      </div>`
+    : '';
+
+  // Inject dynamic component markers & BASE token
+  let contentHtml = post.html
+    .replaceAll('{{BASE}}', BASE)
+    .replace('[[BUNDLE_CARD]]', BUNDLE_CARD_HTML)
+    .replace('[[FEE_TABLE]]', FEE_TABLE_HTML)
+    .replace('[[FEE_CALCULATOR_EMBED]]', renderFeeCalculatorWidget(true))
+    .replace('[[INDEX_TABLE]]', INDEX_TABLE_HTML)
+    .replace('[[SYNOPSIS_TEMPLATE]]', SYNOPSIS_TEMPLATE_HTML);
+
+  const faqHtml = post.faqs.length
+    ? `
+<section class="faq-section" id="faqs">
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq-list">
+    ${post.faqs
+      .map(
+        (f, i) => `
+    <details class="faq-item" ${i === 0 ? 'open' : ''}>
+      <summary>${f.q}</summary>
+      <div class="faq-answer">${f.a}</div>
+    </details>`
+      )
+      .join('\n')}
+  </div>
+</section>`
+    : '';
+
+  const tocItems = [...post.toc];
+  if (post.faqs.length) tocItems.push({ id: 'faqs', text: 'Frequently Asked Questions' });
+
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: post.title,
+      description: post.description,
+      image: absoluteUrl(post.cover),
+      datePublished: post.published,
+      dateModified: post.updated,
+      author: { '@type': 'Person', name: SITE.author.name },
+      publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+      mainEntityOfPage: absoluteUrl(`posts/${post.slug}/`)
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+        { '@type': 'ListItem', position: 2, name: 'Guides', item: absoluteUrl('articles/') },
+        { '@type': 'ListItem', position: 3, name: post.shortTitle, item: absoluteUrl(`posts/${post.slug}/`) }
+      ]
+    }
+  ];
+  if (post.faqs.length) {
+    jsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: post.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a }
+      }))
+    });
+  }
+
+  const shareUrl = encodeURIComponent(absoluteUrl(`posts/${post.slug}/`));
+  const shareText = encodeURIComponent(post.title);
+
+  writeFile(
+    `posts/${post.slug}/index.html`,
+    renderLayout({
+      title: post.title,
+      description: post.description,
+      route: `posts/${post.slug}/`,
+      activeNav: 'articles',
+      ogType: 'article',
+      ogImage: post.cover,
+      jsonLd,
+      isArticle: true,
+      includeToolsJs: post.embedTool === 'fee-calculator',
+      body: `
+<div class="container">
+  <div class="article-layout">
+    <div>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="${BASE}">Home</a><span class="sep">/</span>
+        <a href="${BASE}articles/">Guides</a><span class="sep">/</span>
+        <span>${post.shortTitle}</span>
+      </nav>
+
+      <header class="article-header">
+        <div class="article-badges">
+          <span class="pill pill-${post.badgeColor}">${post.category}</span>
+          <span class="pill pill-indigo">${post.seriesLabel}</span>
+          <span class="pill pill-cyan">${post.readingTime} min read</span>
+        </div>
+        <h1>${post.title}</h1>
+        <div class="article-meta-bar">
+          <div class="article-meta-left">
+            <span class="author-chip"><span class="author-avatar">BN</span> ${SITE.author.name}</span>
+            <span>Published ${post.publishedFormatted}</span>
+            ${post.updatedFormatted !== post.publishedFormatted ? `<span>• Updated ${post.updatedFormatted}</span>` : ''}
+          </div>
+          <div class="article-toolbar">
+            <button type="button" class="tool-mini-btn" id="font-dec" title="Smaller text">A−</button>
+            <button type="button" class="tool-mini-btn" id="font-inc" title="Larger text">A+</button>
+            <button type="button" class="tool-mini-btn bookmark-text-btn" data-bookmark="${post.slug}">☆ Save</button>
+            <button type="button" class="tool-mini-btn" id="print-guide-btn" title="Print or save PDF">🖨 Print</button>
+          </div>
+        </div>
+      </header>
+
+      <article class="article-surface glass">
+        ${summaryHtml}
+        <div class="prose">
+          ${contentHtml}
+        </div>
+
+        ${toolCtaHtml}
+
+        ${faqHtml}
+
+        ${DISCLAIMER_HTML}
+
+        <div class="share-bar">
+          <span style="font-size:0.86rem;font-weight:600;color:var(--text-muted)">Helpful? Share this guide:</span>
+          <div class="share-buttons">
+            <a class="btn btn-ghost btn-sm" href="https://wa.me/?text=${shareText}%20${shareUrl}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a class="btn btn-ghost btn-sm" href="https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a class="btn btn-ghost btn-sm" href="https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+            <button type="button" class="btn btn-ghost btn-sm" data-copy-url>Copy Link</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-native-share>Share</button>
+          </div>
+        </div>
+      </article>
+
+      <nav class="post-nav" aria-label="Series Navigation">
+        ${
+          prevPost
+            ? `<a href="${BASE}posts/${prevPost.slug}/" class="post-nav-card glass"><span class="post-nav-label">← Previous in Series</span><span class="post-nav-title">${prevPost.shortTitle}</span></a>`
+            : `<a href="${BASE}articles/" class="post-nav-card glass"><span class="post-nav-label">← Library</span><span class="post-nav-title">Browse All Guides</span></a>`
+        }
+        ${
+          nextPost
+            ? `<a href="${BASE}posts/${nextPost.slug}/" class="post-nav-card glass next"><span class="post-nav-label">Next in Series →</span><span class="post-nav-title">${nextPost.shortTitle}</span></a>`
+            : `<a href="${BASE}tools/" class="post-nav-card glass next"><span class="post-nav-label">Free Utilities →</span><span class="post-nav-title">Explore Interactive Tools</span></a>`
+        }
+      </nav>
+    </div>
+
+    <aside class="sidebar">
+      ${
+        tocItems.length
+          ? `
+      <div class="widget glass">
+        <h3>On This Page</h3>
+        <ul class="toc-list">
+          ${tocItems.map((t) => `<li><a href="#${t.id}">${t.text}</a></li>`).join('\n          ')}
+        </ul>
+      </div>`
+          : ''
+      }
+
+      <div class="widget glass">
+        <h3>Interactive Helpers</h3>
+        <div class="related-list">
+          <a href="${BASE}tools/fee-calculator/" class="related-item">
+            <span class="related-num">₹</span>
+            <div><div class="related-title">Court Fee Calculator</div><div class="related-meta">Free under ₹5 Lakh check</div></div>
+          </a>
+          <a href="${BASE}tools/jurisdiction-checker/" class="related-item">
+            <span class="related-num">⚖</span>
+            <div><div class="related-title">Jurisdiction Checker</div><div class="related-meta">Bandra East vs South Mumbai</div></div>
+          </a>
+          <a href="${BASE}tools/filing-checklist/" class="related-item">
+            <span class="related-num">✓</span>
+            <div><div class="related-title">Checklist &amp; Revert Replies</div><div class="related-meta">Saved in your browser</div></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="widget glass">
+        <h3>More Guides</h3>
+        <div class="related-list">
+          ${related
+            .map(
+              (r, ri) => `
+          <a href="${BASE}posts/${r.slug}/" class="related-item">
+            <span class="related-num">${String(ri + 1).padStart(2, '0')}</span>
+            <div><div class="related-title">${r.shortTitle}</div><div class="related-meta">${r.category} · ${r.readingTime} min</div></div>
+          </a>`
+            )
+            .join('\n          ')}
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>`
+    })
+  );
+});
+
+// =========================================================================
+// 4. Interactive Tools Hub & 4 Tool Pages
+// =========================================================================
+writeFile(
+  'tools/index.html',
+  renderLayout({
+    title: 'Free Interactive Tools & Utilities',
+    description: 'Free browser-based tools from CheckNetSolution: practical calculators, lookup utilities, and checklists across everyday digital and civic tasks.',
+    route: 'tools/',
+    activeNav: 'tools',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'CheckNetSolution Free Interactive Tools',
+        url: absoluteUrl('tools/'),
+        description: 'Free browser-based calculators, checklists, and lookup utilities for Indian consumers.'
+      }
+    ],
+    body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><span>Free Tools</span></nav>
+    <span class="eyebrow">100% Free • Runs in Browser</span>
+    <h1>Interactive <span class="gradient-text">Problem-Solving Tools</span></h1>
+    <p>No sign-ups, no ads cluttering your workflow. Every tool runs instantaneously in your browser with auto-saved local state where helpful.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:64px">
+  <div class="grid-2">
+    ${TOOLS.map(renderToolCard).join('\n')}
+  </div>
+  <div class="callout" style="margin-top:28px">
+    <strong>💡 Note on India Pincode Finder:</strong> This utility was rescued from the original Blogger drafts and upgraded with dark/light theming, fixed API fallback endpoints, recent search history, and one-click PIN copying!
+  </div>
+</section>`
+  })
+);
+
+// Tool 1: Fee Calculator
+writeFile(
+  'tools/fee-calculator/index.html',
+  renderLayout({
+    title: 'Consumer Court Fee Calculator (G.S.R. 892(E))',
+    description: 'Instantly calculate official District, State, or National Consumer Commission filing fees in India under Gazette Notification G.S.R. 892(E).',
+    route: 'tools/fee-calculator/',
+    activeNav: 'tools',
+    includeToolsJs: true,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'Consumer Court Fee Calculator (G.S.R. 892(E))',
+        url: absoluteUrl('tools/fee-calculator/'),
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'All',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }
+      }
+    ],
+    body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><a href="${BASE}tools/">Tools</a><span class="sep">/</span><span>Court Fee Calculator</span></nav>
+    <span class="eyebrow">Official G.S.R. 892(E) Schedule</span>
+    <h1>Consumer Court <span class="gradient-text">Fee Calculator</span></h1>
+    <p>Enter the total value of goods or services paid as consideration to immediately see your commission tier and exact e-Jagriti filing fee.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:64px;max-width:920px">
+  ${renderFeeCalculatorWidget(false)}
+  <h2 style="font-family:var(--font-heading);margin:32px 0 12px">Full Official Fee Schedule Reference</h2>
+  ${FEE_TABLE_HTML}
+  <p style="margin-top:18px;color:var(--text-muted)">Need the complete written breakdown? Read <a href="${BASE}posts/consumer-court-fee-schedule-india/">Demystifying Consumer Court Fees in India →</a></p>
+  <div class="tool-next-bar glass">
+    <div><strong style="font-family:var(--font-heading)">Next Recommended Step</strong><div style="font-size:0.88rem;color:var(--text-muted)">Verify your District Commission locality and copy the exact court header.</div></div>
+    <a href="${BASE}tools/jurisdiction-checker/" class="btn btn-primary btn-sm">Open Jurisdiction Checker →</a>
+  </div>
+  ${DISCLAIMER_HTML}
+</section>`
+  })
+);
+
+// Tool 2: Jurisdiction Checker
+writeFile(
+  'tools/jurisdiction-checker/index.html',
+  renderLayout({
+    title: 'Mumbai Suburban Consumer Court Jurisdiction Checker',
+    description: 'Check whether your Mumbai locality falls under Mumbai Suburban (Bandra East) or South Mumbai Consumer Commission, and copy the exact court header.',
+    route: 'tools/jurisdiction-checker/',
+    activeNav: 'tools',
+    includeToolsJs: true,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'Mumbai Suburban Consumer Court Jurisdiction Checker',
+        url: absoluteUrl('tools/jurisdiction-checker/'),
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'All',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }
+      }
+    ],
+    body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><a href="${BASE}tools/">Tools</a><span class="sep">/</span><span>Jurisdiction Checker</span></nav>
+    <span class="eyebrow">Bandra East vs South Mumbai</span>
+    <h1>Mumbai Suburban <span class="gradient-text">Jurisdiction Checker</span></h1>
+    <p>Type or pick your locality to verify which District Commission to select on e-Jagriti and copy the properly formatted complaint header.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:64px;max-width:920px">
+  <div class="tool-shell glass" id="jurisdiction-tool">
+    <label class="tool-label" for="jur-input">Search Locality / Area Name</label>
+    <input type="text" id="jur-input" class="input" placeholder="e.g., Andheri, Borivali, Ghatkopar, Chembur, Dadar, Colaba…" />
+    <div class="chip-row">
+      ${['Bandra East', 'Andheri', 'Borivali', 'Ghatkopar', 'Mulund', 'Chembur', 'Powai', 'Dadar', 'Colaba', 'Fort'].map((l) => `<button type="button" class="chip" data-locality="${l}">${l}</button>`).join('')}
+    </div>
+    <div id="jur-result"></div>
+  </div>
+  <figure class="article-figure">
+    <button type="button" class="figure-zoom-btn" data-lightbox-src="${BASE}images/mumbai-suburban-court.jpg" data-lightbox-caption="Mumbai Suburban District Collector Office & Consumer Court complex, Bandra East">
+      <img src="${BASE}images/mumbai-suburban-court.jpg" alt="Mumbai Suburban District Consumer Court building at Bandra East" loading="lazy" />
+      <span class="zoom-hint">Click to zoom</span>
+    </button>
+    <figcaption>Mumbai Suburban District Collector Office administrative building, Bandra East</figcaption>
+  </figure>
+  <p style="color:var(--text-muted)">Read the full field guide: <a href="${BASE}posts/understanding-mumbai-suburban-consumer-court-jurisdiction/">Understanding Mumbai Suburban Consumer Court Jurisdiction →</a></p>
+  <div class="tool-next-bar glass">
+    <div><strong style="font-family:var(--font-heading)">Next Recommended Step</strong><div style="font-size:0.88rem;color:var(--text-muted)">Track all 5 mandatory PDFs and formatting checks before submitting on e-Jagriti.</div></div>
+    <a href="${BASE}tools/filing-checklist/" class="btn btn-primary btn-sm">Open Filing Checklist →</a>
+  </div>
+  ${DISCLAIMER_HTML}
+</section>`
+  })
+);
+
+// Tool 3: Filing Checklist & Revert Reply Builder
+const CHECKLIST_GROUPS = [
+  {
+    title: '1. The 5-Document Mandatory e-Jagriti Kit',
+    items: [
+      ['doc-index', 'Master Index Page', 'Lists every document packet with sub-section page numbers (e.g., Synopsis – Page 1, Proforma – 1–3).'],
+      ['doc-proforma', 'Proforma for Filing Consumer Complaint', 'Filled completely with no blank lines (use "N/A" where not applicable) and accurate claim totals.'],
+      ['doc-synopsis', 'Synopsis / Gist of Complaint (1 Page)', 'Concise chronological list of dates: purchase, defect, complaint, legal notice, and relief claimed.'],
+      ['doc-memo', 'Memo of Parties (Address Sheet)', 'Verified legal names, postal addresses, PIN codes, emails, and mobile numbers for both sides.'],
+      ['doc-complaint', 'Main Complaint + Notarised Affidavit', 'Includes First Page Half Sheet, Statement of Claim, Verification, and Notary-stamped Affidavit.']
+    ]
+  },
+  {
+    title: '2. Formatting & Scrutiny Compliance Checks',
+    items: [
+      ['fmt-font', 'Times New Roman, Font Size 14', 'Standard typography expected by Mumbai Suburban Commission registry.'],
+      ['fmt-margins', 'Binding Margin & Top Stamp Blank Space', 'Sufficient left margin and top blank allocation on Page 1 for court stamps.'],
+      ['fmt-size', 'Every PDF Under 10 MB & Legible', 'Compressed, clear, readable scans of invoices, receipts, and chat/email screenshots.'],
+      ['fmt-prefix', 'Corner Prefix Tags Written', 'e.g., "Complaint – Page 1", "LOD – Page 1", "Exh. A – Page 1" instead of bare continuous numbers.'],
+      ['fmt-juris', 'Exact Jurisdiction & Fee Verified', 'Header matches Bandra East (Suburban) and statutory fee paid online (₹0 up to ₹5 Lakh).']
+    ]
+  }
+];
+
+writeFile(
+  'tools/filing-checklist/index.html',
+  renderLayout({
+    title: 'e-Jagriti Filing Checklist & Revert Reply Builder',
+    description: 'Track your 5-document consumer complaint kit with persistent local progress and generate copy-ready scrutiny revert replies for the e-Jagriti portal.',
+    route: 'tools/filing-checklist/',
+    activeNav: 'tools',
+    includeToolsJs: true,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'e-Jagriti Filing Checklist & Revert Reply Builder',
+        url: absoluteUrl('tools/filing-checklist/'),
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'All',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }
+      }
+    ],
+    body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><a href="${BASE}tools/">Tools</a><span class="sep">/</span><span>Filing Checklist</span></nav>
+    <span class="eyebrow">Auto-Saved Locally</span>
+    <h1>e-Jagriti <span class="gradient-text">Filing Checklist &amp; Reply Builder</span></h1>
+    <p>Check off every item before clicking submit on e-Jagriti. Your progress saves automatically in this browser.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:64px;max-width:920px" id="checklist-tool">
+  <div class="tool-shell glass">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="font-family:var(--font-heading);font-size:1.3rem">Pre-Submission Readiness</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="chk-reset">Reset Checklist</button>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-head">
+        <span id="chk-count">0 of 10 completed</span>
+        <span id="chk-pct" style="color:var(--cyan)">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="chk-fill"></div></div>
+    </div>
+    ${CHECKLIST_GROUPS.map(
+      (g) => `
+    <div class="checklist-group">
+      <h3>${g.title}</h3>
+      ${g.items
+        .map(
+          ([id, title, desc]) => `
+      <label class="check-item">
+        <input type="checkbox" data-check-id="${id}" />
+        <div>
+          <div class="check-title">${title}</div>
+          <div class="check-desc">${desc}</div>
+        </div>
+      </label>`
+        )
+        .join('\n')}
+    </div>`
+    ).join('\n')}
+  </div>
+
+  <div class="tool-shell glass">
+    <span class="pill pill-amber" style="margin-bottom:10px">Bonus Utility</span>
+    <h2 style="font-family:var(--font-heading);font-size:1.35rem;margin-bottom:8px">e-Jagriti Revert Reply Generator</h2>
+    <p style="color:var(--text-muted);font-size:0.94rem">Got a "Reverted" status? Pick the scrutiny remark you received and copy a clean, polite reply template for the portal's Reply box.</p>
+    <div class="chip-row">
+      <button type="button" class="chip active" data-revert-type="format">Proper Format / Font 14</button>
+      <button type="button" class="chip" data-revert-type="jurisdiction">Jurisdiction Clarification</button>
+      <button type="button" class="chip" data-revert-type="legible">Blurry / Illegible Scans</button>
+      <button type="button" class="chip" data-revert-type="affidavit">Notarised Affidavit Missing</button>
+    </div>
+    <div class="copy-box" id="revert-reply-out"></div>
+    <button type="button" class="btn btn-primary btn-sm" id="copy-revert-reply" style="margin-top:12px">Copy Reply Text</button>
+  </div>
+  <div class="tool-next-bar glass">
+    <div><strong style="font-family:var(--font-heading)">Need Pre-Formatted Templates?</strong><div style="font-size:0.88rem;color:var(--text-muted)">Explore the optional 5-file Word (.docx) bundle or read our complete no-lawyer guide.</div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="${BASE}posts/file-ejagriti-consumer-complaint-mumbai-suburban-without-lawyer/" class="btn btn-secondary btn-sm">Read Full Guide</a>
+      <a href="${SITE.bundleUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm">Get Word Bundle (${SITE.bundlePrice}) →</a>
+    </div>
+  </div>
+  ${DISCLAIMER_HTML}
+</section>`
+  })
+);
+
+// Tool 4: Rescued & Upgraded India Pincode Finder
+writeFile(
+  'tools/pincode-finder/index.html',
+  renderLayout({
+    title: 'India Pincode Finder: Search Post Office by PIN or Area',
+    description: 'Free India Pincode Finder tool. Instantly search any 6-digit Indian PIN code or area name to find post office branch, district, state, and delivery status.',
+    route: 'tools/pincode-finder/',
+    activeNav: 'tools',
+    includeToolsJs: true,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'India Pincode Finder',
+        url: absoluteUrl('tools/pincode-finder/'),
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'All',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }
+      }
+    ],
+    body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><a href="${BASE}tools/">Tools</a><span class="sep">/</span><span>India Pincode Finder</span></nav>
+    <span class="eyebrow">All India • Instant Lookup</span>
+    <h1>India <span class="gradient-text">Pincode Finder</span></h1>
+    <p>Search any 6-digit Indian PIN code or locality name for official post office branch, district, state, division, and delivery status. Handy for couriers, KYC forms, and official addresses.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:64px;max-width:940px">
+  <div class="tool-shell glass" id="pincode-tool">
+    <div class="po-tabs">
+      <button type="button" class="po-tab active" id="po-tab-pin">Search by PIN Code</button>
+      <button type="button" class="po-tab" id="po-tab-area">Search by Area / City</button>
+    </div>
+    <div class="po-search-row">
+      <input type="text" id="po-query" class="input" maxlength="6" placeholder="Enter 6-digit PIN code (e.g., 400051)" />
+      <button type="button" class="btn btn-primary" id="po-search-btn">Search</button>
+    </div>
+    <div class="chip-row" style="margin-bottom:8px">
+      <span style="font-size:0.8rem;color:var(--text-soft);align-self:center">Try:</span>
+      <button type="button" class="chip" data-preset-pin="400051" data-preset-mode="pin">400051 (Bandra E)</button>
+      <button type="button" class="chip" data-preset-pin="400066" data-preset-mode="pin">400066 (Borivali E)</button>
+      <button type="button" class="chip" data-preset-pin="400053" data-preset-mode="pin">400053 (Andheri W)</button>
+      <button type="button" class="chip" data-preset-pin="110001" data-preset-mode="pin">110001 (New Delhi)</button>
+      <button type="button" class="chip" data-preset-pin="560001" data-preset-mode="pin">560001 (Bengaluru)</button>
+    </div>
+    <div class="chip-row" id="po-recent" style="margin-top:4px;margin-bottom:0"></div>
+    <div id="po-status"></div>
+    <div class="po-results" id="po-results"></div>
+  </div>
+
+  <div class="doc-card glass" style="max-width:100%;margin-top:24px">
+    <div class="prose">
+      <h2>Indian Postal Zones Overview</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>First Digit</th><th>Postal Zone</th><th>States / Union Territories Covered</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1</strong></td><td>Northern Zone</td><td>Delhi, Haryana, Punjab, Himachal Pradesh, J&amp;K, Ladakh, Chandigarh</td></tr>
+            <tr><td><strong>2</strong></td><td>Northern Zone</td><td>Uttar Pradesh, Uttarakhand</td></tr>
+            <tr><td><strong>3</strong></td><td>Western Zone</td><td>Rajasthan, Gujarat, Daman &amp; Diu, Dadra &amp; Nagar Haveli</td></tr>
+            <tr><td><strong>4</strong></td><td>Western Zone</td><td>Maharashtra, Goa, Madhya Pradesh, Chhattisgarh</td></tr>
+            <tr><td><strong>5</strong></td><td>Southern Zone</td><td>Telangana, Andhra Pradesh, Karnataka</td></tr>
+            <tr><td><strong>6</strong></td><td>Southern Zone</td><td>Tamil Nadu, Kerala, Puducherry, Lakshadweep</td></tr>
+            <tr><td><strong>7</strong></td><td>Eastern Zone</td><td>West Bengal, Odisha, North-East States, Andaman &amp; Nicobar Islands</td></tr>
+            <tr><td><strong>8</strong></td><td>Eastern Zone</td><td>Bihar, Jharkhand</td></tr>
+            <tr><td><strong>9</strong></td><td>APS Zone</td><td>Army Postal Service (APS) &amp; Field Post Offices (FPO)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>Understanding HO, SO &amp; BO</h2>
+      <p><strong>HO</strong> stands for Head Office (the main district office), <strong>SO</strong> for Sub Office (reporting to a Head Office), and <strong>BO</strong> for Branch Office (serving rural areas). A <strong>Delivery</strong> office dispatches mail directly to recipients, whereas a <strong>Non-Delivery</strong> office accepts bookings while a nearby parent office handles delivery.</p>
+    </div>
+  </div>
+</section>`
+  })
+);
+
+// =========================================================================
+// 5. About, Contact & 4 Legal Policy Pages
+// =========================================================================
+const getPage = (route) => pages.find((p) => p.route === route);
+
+writeFile(
+  'about/index.html',
+  renderLayout({
+    title: 'About Us & Editorial Standards',
+    description: 'Learn about CheckNetSolution, our mission, founder Balachandar Nadar, and our field-tested editorial verification standards.',
+    route: 'about/',
+    activeNav: 'about',
+    body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><span>About Us</span></nav>
+    <span class="eyebrow">Transparency &amp; Field Experience</span>
+    <h1>Practical Guides Built from <span class="gradient-text">Real-World Experience</span></h1>
+    <p>${SITE.tagline}</p>
+  </div>
+</section>
+<section class="container">
+  <div class="doc-card glass">
+    <div class="prose">
+      ${getPage('about')?.html || ''}
+      <h2>Our Editorial Standards</h2>
+      <div class="grid-2" style="margin:18px 0">
+        <div class="result-tile"><strong>01. Field Tested</strong><p style="margin:6px 0 0;font-size:0.88rem;color:var(--text-muted)">Every guide is verified against real workflows, live tools, portal screenshots, and practical testing before publication.</p></div>
+        <div class="result-tile"><strong>02. Actionable Formats</strong><p style="margin:6px 0 0;font-size:0.88rem;color:var(--text-muted)">We provide clear previews, copyable templates, checklists, and optional Word document kits.</p></div>
+        <div class="result-tile"><strong>03. Clear Disclaimers</strong><p style="margin:6px 0 0;font-size:0.88rem;color:var(--text-muted)">We clearly distinguish educational guidance from formal legal advice by a registered advocate.</p></div>
+        <div class="result-tile"><strong>04. Fast &amp; Accessible</strong><p style="margin:6px 0 0;font-size:0.88rem;color:var(--text-muted)">Static HTML hosted on GitHub Pages with Dark/Light reading modes, print support, and zero bloat.</p></div>
+      </div>
+      <h2>Meet the Founder</h2>
+      <div class="result-tile" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <div class="author-avatar" style="width:52px;height:52px;font-size:1.1rem">BN</div>
+        <div>
+          <strong style="font-size:1.05rem">${SITE.author.name}</strong>
+          <div style="font-size:0.84rem;color:var(--cyan)">${SITE.author.role} • ${SITE.author.location}</div>
+          <p style="margin:6px 0 0;font-size:0.9rem;color:var(--text-muted)">${SITE.author.bio}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>`
+  })
+);
+
+writeFile(
+  'contact/index.html',
+  renderLayout({
+    title: 'Contact Us',
+    description: 'Reach CheckNetSolution for template delivery support, feedback, or guide corrections.',
+    route: 'contact/',
+    activeNav: 'contact',
+    body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><span>Contact</span></nav>
+    <span class="eyebrow">Direct Support</span>
+    <h1>Get in <span class="gradient-text">Touch</span></h1>
+    <p>Questions about a guide, spotted an error, need help with a download, or want to suggest a new topic (tech, networking, tools, or civic guides)? We respond within 24–48 business hours.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:64px">
+  <div class="contact-grid">
+    <div class="tool-shell glass">
+      <span class="pill pill-cyan" style="margin-bottom:12px">Official Email</span>
+      <h2 style="font-family:var(--font-heading);font-size:1.4rem;margin-bottom:10px">${SITE.email}</h2>
+      <p style="color:var(--text-muted);font-size:0.94rem;margin-bottom:18px">For fastest support with bundle downloads, please include your Peerseek transaction receipt or email ID.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <a href="mailto:${SITE.email}" class="btn btn-primary">Send Email Directly</a>
+        <button type="button" class="btn btn-secondary" data-copy-email="${SITE.email}">Copy Email</button>
+      </div>
+      <div class="callout" style="margin-top:22px">
+        <strong>📍 Based in:</strong> Mumbai, Maharashtra, India<br/>
+        <strong>⏱ Typical reply:</strong> Within 24–48 business hours
+      </div>
+    </div>
+    <div class="tool-shell glass">
+      <h2 style="font-family:var(--font-heading);font-size:1.3rem;margin-bottom:14px">Compose a Message</h2>
+      <form id="contact-form">
+        <div class="form-field">
+          <label for="c-name">Your Name</label>
+          <input id="c-name" type="text" class="input" required placeholder="e.g., Rohan Deshmukh" />
+        </div>
+        <div class="form-field">
+          <label for="c-email">Your Email</label>
+          <input id="c-email" type="email" class="input" required placeholder="you@example.com" />
+        </div>
+        <div class="form-field">
+          <label for="c-topic">Topic</label>
+          <select id="c-topic" class="select">
+            <option>Suggest a New Topic / Problem Guide</option>
+            <option>e-Jagriti Guide Question</option>
+            <option>Format Bundle / Download Support</option>
+            <option>Report a Correction</option>
+            <option>General / Partnership Inquiry</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="c-msg">Message</label>
+          <textarea id="c-msg" rows="4" class="textarea" required placeholder="Describe your question or issue…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Open Prefilled Email →</button>
+      </form>
+    </div>
+  </div>
+</section>`
+  })
+);
+
+for (const route of ['privacy-policy', 'terms', 'refund-policy', 'disclaimer']) {
+  const pg = getPage(route);
+  if (!pg) continue;
+
+  let bodyHtml = pg.html.replaceAll('{{BASE}}', BASE).replace(/\[\[[A-Z_]+\]\]/g, '').trim();
+  if (route === 'privacy-policy') {
+    bodyHtml += `<h2>7. Google Analytics (GA4)</h2><p>We use Google Analytics 4 (Measurement ID: <code>${SITE.ga4Id}</code>) on the live domain to understand anonymous, aggregate traffic patterns such as page views and popular guides. Analytics helps us improve content quality and usability. You can block analytics tracking via your browser settings or the Google Analytics Opt-out Browser Add-on.</p>`;
+  } else if (route === 'disclaimer') {
+    bodyHtml = `
+<p><strong>Effective Date:</strong> December 21, 2026</p>
+<h2>1. General Informational &amp; Educational Purpose</h2>
+<p>All articles, tutorials, checklists, calculators, and digital resources published on <strong>${SITE.name}</strong> across technology, networking, digital utilities, governance, consumer rights, and everyday problem solving are provided strictly for general educational and informational purposes. Nothing on this site constitutes formal legal, financial, statutory, or certified professional advice.</p>
+<h2>2. No Official or Government Affiliation</h2>
+<p><strong>${SITE.name}</strong> is an independent publisher. We are not a law firm, advocate, or agency, and we have no affiliation, partnership, or endorsement from the Mumbai Suburban District Consumer Disputes Redressal Commission, any District/State/National Commission, the e-Jagriti portal, India Post, or any government department.</p>
+<h2>3. Accuracy of Tools, Third-Party APIs &amp; Technical Guides</h2>
+<p>Free browser tools (such as the Fee Calculator, Jurisdiction Checker, Filing Checklist, and India Pincode Finder) and technical walkthroughs are provided on an "as-is" basis. Government fee notifications, portal interfaces, filing norms, software versions, and third-party public directories (such as India Post APIs) can change without notice. Always confirm current details with the official source before submitting forms, making payments, or applying system changes.</p>
+<h2>4. Optional Digital Templates &amp; Outcome Limitations</h2>
+<p>Any optional downloadable document bundles (such as e-Jagriti Word templates) are sold strictly as structural layout aids. Purchasing or using a template does not guarantee acceptance, admission, registration, or any specific outcome by a scrutiny officer, registry, or commission. Users remain responsible for verifying and customizing all facts, evidence, and applicable requirements for their own situation.</p>
+<h2>5. Advertising, External Links &amp; Disclosures</h2>
+<p>${SITE.name} may display contextual third-party advertisements served by Google AdSense and include links to external websites or payment gateways (such as Peerseek). We do not control the content, availability, privacy practices, or terms of external websites. Ad placements are managed separately from editorial content and optional digital products.</p>
+<h2>6. Corrections, Copyright &amp; Grievance Contact</h2>
+<p>If you spot an outdated step, factual error, broken tool, or believe any content infringes your copyright or privacy rights, please email <a href="mailto:${SITE.email}">${SITE.email}</a> or use our <a href="${BASE}contact/">Contact page</a>. We review correction notices within 24 to 48 business hours. Internal feedback notices are for editorial audit purposes and do not constitute formal legal service.</p>
+<h2>7. Limitation of Liability</h2>
+<p>To the maximum extent permitted by applicable law, ${SITE.name} and its maintainers shall not be liable for any direct, indirect, incidental, or consequential losses, filing delays, rejections, fees, or damages resulting from your use of, or reliance on, any guide, tool, external link, or downloadable template on this website.</p>`;
+  }
+
+  writeFile(
+    `${route}/index.html`,
+    renderLayout({
+      title: pg.title,
+      description: `${pg.title} for ${SITE.name}.`,
+      route: `${route}/`,
+      body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><span>${pg.title}</span></nav>
+    <span class="eyebrow">Policy Document</span>
+    <h1>${pg.title}</h1>
+    <p>Last updated ${route === 'disclaimer' ? '21 Dec 2026' : pg.updatedFormatted}</p>
+  </div>
+</section>
+<section class="container">
+  <div class="doc-card glass">
+    <div class="prose">${bodyHtml}</div>
+  </div>
+</section>`
+    })
+  );
+}
+
+// =========================================================================
+// 6. Custom 404 Page (for GitHub Pages)
+// =========================================================================
+writeFile(
+  '404.html',
+  renderLayout({
+    title: 'Page Not Found (404)',
+    description: 'The requested page could not be found on CheckNetSolution.',
+    route: '404.html',
+    robots: 'noindex',
+    body: `
+<section class="hero" style="min-height:60vh;display:flex;align-items:center">
+  <div class="container">
+    <span class="eyebrow">Error 404</span>
+    <h1>Oops! Problem <span class="gradient-text">Not Found</span></h1>
+    <p class="hero-sub">The page you are looking for may have moved during our migration from Blogger to GitHub Pages. Use search or jump back to our guides and tools.</p>
+    <div class="hero-cta">
+      <a href="${BASE}" class="btn btn-primary btn-lg">Return Home</a>
+      <a href="${BASE}articles/" class="btn btn-secondary btn-lg">Browse All Guides</a>
+      <button type="button" class="btn btn-ghost btn-lg" data-open-search>Search Site (Ctrl+K)</button>
+    </div>
+  </div>
+</section>`
+  })
+);
+
+// =========================================================================
+// 7. Legacy Blogger & Old Vite Redirects (Zero Broken Links!)
+// =========================================================================
+function writeRedirect(relPath, targetRoute, label) {
+  const dest = `${BASE}${targetRoute.replace(/^\/+/, '')}`;
+  writeFile(
+    relPath,
+    `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Redirecting to ${escapeAttr(label)}…</title>
+  <link rel="canonical" href="${absoluteUrl(targetRoute)}" />
+  <meta http-equiv="refresh" content="0; url=${dest}" />
+  <meta name="robots" content="noindex" />
+  <script>location.replace(${JSON.stringify(dest)});</script>
+</head>
+<body style="font-family:sans-serif;padding:40px;text-align:center">
+  <p>Moved to <a href="${dest}">${label}</a>…</p>
+</body>
+</html>`
+  );
+}
+
+for (const post of posts) {
+  const cleanLegacy = post.legacyPath.replace(/^\/+/, '');
+  writeRedirect(cleanLegacy, `posts/${post.slug}/`, post.title);
+}
+for (const pg of pages) {
+  const cleanLegacy = pg.legacyPath.replace(/^\/+/, '');
+  writeRedirect(cleanLegacy, `${pg.route}/`, pg.title);
+}
+// Old Vite flat filenames -> new clean directory routes
+writeRedirect('articles.html', 'articles/', 'All Guides');
+writeRedirect('about.html', 'about/', 'About Us');
+writeRedirect('article-ejagriti.html', 'posts/file-ejagriti-consumer-complaint-mumbai-suburban-without-lawyer/', 'e-Jagriti Complaint Guide');
+writeRedirect('article-ejagriti-fees.html', 'posts/consumer-court-fee-schedule-india/', 'e-Jagriti Court Fees Guide');
+
+// =========================================================================
+// 8. Search Index, Sitemap, RSS Feed, Robots, llms.txt & llms-full.txt
+// =========================================================================
+const searchIndex = [
+  ...posts.map((p) => ({
+    title: p.title,
+    description: p.excerpt,
+    url: `posts/${p.slug}/`,
+    type: 'Guide',
+    tags: `${p.category} ${p.labels.join(' ')}`
+  })),
+  ...TOOLS.map((t) => ({
+    title: t.title,
+    description: t.shortDesc,
+    url: `tools/${t.slug}/`,
+    type: 'Tool',
+    tags: `${t.badge} ${t.stats} calculator checker finder`
+  })),
+  { title: 'About Us & Editorial Standards', description: 'Mission, founder Balachandar Nadar, and editorial pillars.', url: 'about/', type: 'Page', tags: 'about author founder' },
+  { title: 'Contact CheckNetSolution', description: `Email ${SITE.email} for support or feedback.`, url: 'contact/', type: 'Page', tags: 'contact email support' }
+];
+writeFile('public/search-index.json', JSON.stringify(searchIndex, null, 2));
+
+const allRoutes = [
+  { loc: '', priority: '1.0', lastmod: '2026-12-21' },
+  { loc: 'articles/', priority: '0.9', lastmod: '2026-12-21' },
+  { loc: 'tools/', priority: '0.9', lastmod: '2026-12-21' },
+  ...TOOLS.map((t) => ({ loc: `tools/${t.slug}/`, priority: '0.85', lastmod: '2026-12-21' })),
+  ...posts.map((p) => ({ loc: `posts/${p.slug}/`, priority: '0.85', lastmod: p.updated.slice(0, 10) })),
+  { loc: 'about/', priority: '0.7', lastmod: '2026-12-21' },
+  { loc: 'contact/', priority: '0.6', lastmod: '2026-12-21' },
+  { loc: 'privacy-policy/', priority: '0.4', lastmod: '2026-11-04' },
+  { loc: 'terms/', priority: '0.4', lastmod: '2026-11-04' },
+  { loc: 'refund-policy/', priority: '0.4', lastmod: '2026-11-04' },
+  { loc: 'disclaimer/', priority: '0.4', lastmod: '2026-11-04' }
+];
+
+writeFile(
+  'public/sitemap.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${allRoutes.map((r) => `  <url><loc>${absoluteUrl(r.loc)}</loc><lastmod>${r.lastmod}</lastmod><priority>${r.priority}</priority></url>`).join('\n')}
+</urlset>`
+);
+
+writeFile(
+  'public/rss.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${SITE.name}</title>
+    <link>${SITE.url}/</link>
+    <description>${escapeAttr(SITE.description)}</description>
+    <language>en-IN</language>
+    <atom:link href="${SITE.url}/rss.xml" rel="self" type="application/rss+xml"/>
+${posts
+  .slice()
+  .sort((a, b) => new Date(b.published) - new Date(a.published))
+  .map(
+    (p) => `    <item>
+      <title>${escapeAttr(p.title)}</title>
+      <link>${absoluteUrl(`posts/${p.slug}/`)}</link>
+      <guid>${absoluteUrl(`posts/${p.slug}/`)}</guid>
+      <pubDate>${new Date(p.published).toUTCString()}</pubDate>
+      <description>${escapeAttr(p.excerpt)}</description>
+    </item>`
+  )
+  .join('\n')}
+  </channel>
+</rss>`
+);
+
+writeFile(
+  'public/robots.txt',
+  `User-agent: *
+Allow: /
+
+Sitemap: ${SITE.url}/sitemap.xml
+
+# LLM Discovery
+# ${SITE.url}/llms.txt
+# ${SITE.url}/llms-full.txt
+`
+);
+
+writeFile(
+  'public/llms.txt',
+  `# ${SITE.name}
+
+> ${SITE.description}
+
+## Interactive Tools
+${TOOLS.map((t) => `- [${t.title}](${absoluteUrl(`tools/${t.slug}/`)}): ${t.shortDesc}`).join('\n')}
+
+## Guides (${posts.length})
+${posts.map((p) => `- [${p.title}](${absoluteUrl(`posts/${p.slug}/`)}): ${p.excerpt}`).join('\n')}
+
+## Policies & Info
+- [About](${absoluteUrl('about/')})
+- [Contact](${absoluteUrl('contact/')})
+- [Full Corpus](${absoluteUrl('llms-full.txt')})
+`
+);
+
+function htmlToPlainText(rawHtml = '') {
+  return rawHtml
+    .replace(/\[\[[A-Z_]+\]\]/g, '')
+    .replace(/<span class="zoom-hint">[\s\S]*?<\/span>/gi, '')
+    .replace(/<figure[\s\S]*?<figcaption>([\s\S]*?)<\/figcaption>[\s\S]*?<\/figure>/gi, '\n[Image: $1]\n')
+    .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n\n### $1\n')
+    .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, '\n\n#### $1\n')
+    .replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, '\n- $1')
+    .replace(/<\/(p|blockquote|ul|ol|tr)>/gi, '\n')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n[ \t]+/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+writeFile(
+  'public/llms-full.txt',
+  `# ${SITE.name} - Full Knowledge Corpus\n\n> ${SITE.description}\n\n${posts
+    .map((p) => {
+      const faqBlock = p.faqs.length
+        ? `\n\n### Frequently Asked Questions\n` + p.faqs.map((f) => `\n**Q: ${f.q}**\nA: ${f.a}`).join('\n')
+        : '';
+      return `## ${p.title}\nURL: ${absoluteUrl(`posts/${p.slug}/`)}\nPublished: ${p.publishedFormatted}\nDescription: ${p.description}\n\n${htmlToPlainText(p.html)}${faqBlock}\n`;
+    })
+    .join('\n---\n\n')}`
+);
+
+console.log(`Generated complete site with BASE="${BASE}":`);
+console.log(`  - ${posts.length} full article pages`);
+console.log(`  - ${TOOLS.length} interactive tool pages + tools hub`);
+console.log(`  - ${pages.length} info/legal pages + homepage + catalog + 404`);
+console.log(`  - ${posts.length + pages.length + 4} legacy redirect pages`);
+console.log(`  - search-index.json, sitemap.xml, rss.xml, robots.txt, llms.txt, llms-full.txt`);
