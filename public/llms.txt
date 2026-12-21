@@ -3,6 +3,9 @@
 > CheckNetSolution is a multi-domain problem-solving hub offering field-tested guides, practical templates, and free browser tools for everyday tech, networking, digital utilities, governance, and consumer rights.
 
 ## Interactive Tools
+- [All-in-One SEO & AI File Checker](https://checknetsolution.com/tools/seo-audit-suite/): Check llms.txt, llms-full.txt, robots.txt, sitemap.xml, and rss.xml in one click by URL or pasted text with a 0-100 readiness score.
+- [llms.txt & llms-full.txt Generator](https://checknetsolution.com/tools/llms-generator/): Generate spec-compliant llms.txt, llms-full.txt, and robots.txt discovery snippets with live token counts and sitemap auto-import.
+- [Schema.org JSON-LD Generator](https://checknetsolution.com/tools/schema-generator/): Build valid Article, FAQPage, WebApplication, HowTo, Organization, and BreadcrumbList JSON-LD markup with instant copy and download.
 - [Consumer Court Fee Calculator](https://checknetsolution.com/tools/fee-calculator/): Calculate exact District, State, or National Commission filing fees under official G.S.R. 892(E) rules.
 - [Mumbai Suburban Jurisdiction Checker](https://checknetsolution.com/tools/jurisdiction-checker/): Search any Mumbai locality to confirm Bandra East vs South Mumbai jurisdiction & copy the exact court header.
 - [Filing Checklist & Revert Reply Builder](https://checknetsolution.com/tools/filing-checklist/): Track your 5-document e-Jagriti kit with saved progress and generate copy-ready replies for scrutiny remarks.

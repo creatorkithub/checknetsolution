@@ -193,6 +193,7 @@ function renderLayout({
   ogImage = 'images/consumer-court-infographic.jpg',
   jsonLd = [],
   includeToolsJs = false,
+  includeSeoToolsJs = false,
   isArticle = false,
   robots = ''
 }) {
@@ -402,6 +403,7 @@ function renderLayout({
 
   <script type="module" src="${relPrefix}src/js/app.js"></script>
   ${includeToolsJs ? `<script type="module" src="${relPrefix}src/js/tools.js"></script>` : ''}
+  ${includeSeoToolsJs ? `<script type="module" src="${relPrefix}src/js/seo-tools.js"></script>` : ''}
 </body>
 </html>`;
 }
@@ -565,8 +567,12 @@ writeFile(
       </div>
       <a href="${BASE}tools/" class="btn btn-secondary btn-sm">View Tools Hub →</a>
     </div>
-    <div class="grid-4">
-      ${TOOLS.map(renderToolCard).join('\n')}
+    <div class="grid-3">
+      ${TOOLS.slice(0, 3).map(renderToolCard).join('\n')}
+    </div>
+    <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <span style="font-size:0.84rem;color:var(--text-soft);font-weight:600">Also available:</span>
+      ${TOOLS.slice(3).map((t) => `<a href="${BASE}tools/${t.slug}/" class="chip">${t.icon} ${t.title}</a>`).join('\n      ')}
     </div>
   </div>
 </section>
@@ -614,6 +620,13 @@ writeFile(
 
 <section class="section-sm">
   <div class="container">
+    <div class="doc-card glass" style="max-width:100%;margin-bottom:24px">
+      <div class="prose">
+        <h2>Practical Solutions Built for Real Searchers, Citizens &amp; Builders</h2>
+        <p><strong>CheckNetSolution</strong> brings together step-by-step troubleshooting guides, civic process walkthroughs, and free browser-based web utilities under one fast static hub. Whether you are a citizen navigating online government portals like <strong>e-Jagriti</strong> under the <strong>Consumer Protection Act, 2019</strong>, a blogger running a <strong>technical SEO &amp; AI readiness audit</strong> (<code>llms.txt</code>, <code>robots.txt</code>, <code>sitemap.xml</code>, <code>rss.xml</code>, JSON-LD Schema), or someone looking up an official <strong>India Post PIN code</strong>, every resource is written in plain language and tested against real workflows.</p>
+        <p>All free calculators, validators, and generators run <strong>client-side in your browser</strong> with no account required, clean dark and light reading modes, print-friendly layouts, and clear educational disclaimers. As the library grows, new guides expand into networking diagnostics, cloud workflows, productivity, and everyday digital problem solving.</p>
+      </div>
+    </div>
     <div class="bundle-card" style="border-color:rgba(0,229,255,0.35);background:linear-gradient(135deg,rgba(0,229,255,0.08),rgba(124,92,255,0.07))">
       <span class="pill pill-cyan">Multi-Domain Solutions</span>
       <h3>Have a Real-World Problem You Want Solved?</h3>
@@ -684,6 +697,14 @@ writeFile(
   <div class="empty-state glass" id="catalog-empty" style="display:none;margin-top:20px">
     <h3>No matching guides found</h3>
     <p style="color:var(--text-muted);margin-top:8px">Try clearing your search query or switching to "All Guides".</p>
+  </div>
+
+  <div class="doc-card glass" style="max-width:100%;margin-top:36px">
+    <div class="prose">
+      <h2>Browse Practical Guides by Problem Area</h2>
+      <p>Our growing knowledge base covers actionable, field-tested documentation designed to help you complete complex processes accurately the first time. Our inaugural series focuses on <strong>online consumer dispute filing via e-Jagriti</strong> in India, including territorial and pecuniary jurisdiction, <strong>G.S.R. 892(E) court fee slabs</strong>, party-in-person (no-lawyer) preparation, sub-section index pagination, filing proformas, one-page chronological synopses, notarised verification affidavits, and fixing scrutiny revert remarks at District Consumer Commissions such as Mumbai Suburban (Bandra East).</p>
+      <p>Use the live search bar, category filter pills, or local bookmark feature (<code>★ Saved</code>) to keep your go-to walkthroughs handy while new tutorials expand into web development, networking, SEO/AEO automation, and everyday digital troubleshooting.</p>
+    </div>
   </div>
 </section>`
   })
@@ -920,8 +941,8 @@ posts.forEach((post, idx) => {
 writeFile(
   'tools/index.html',
   renderLayout({
-    title: 'Free Interactive Tools & Utilities',
-    description: 'Free browser-based tools from CheckNetSolution: practical calculators, lookup utilities, and checklists across everyday digital and civic tasks.',
+    title: 'Free Interactive SEO, AI & Utility Tools',
+    description: 'Free browser-based tools: llms.txt & llms-full.txt Checker/Generator, robots.txt, sitemap.xml, rss.xml Validator, Schema.org JSON-LD Generator, Court Fee Calculator, Jurisdiction Checker, and India Pincode Finder.',
     route: 'tools/',
     activeNav: 'tools',
     jsonLd: [
@@ -930,25 +951,527 @@ writeFile(
         '@type': 'CollectionPage',
         name: 'CheckNetSolution Free Interactive Tools',
         url: absoluteUrl('tools/'),
-        description: 'Free browser-based calculators, checklists, and lookup utilities for Indian consumers.'
+        description: 'Free browser-based SEO, AI discovery, Schema markup, civic, and everyday lookup utilities.'
       }
     ],
     body: `
 <section class="page-hero">
   <div class="container">
     <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><span>Free Tools</span></nav>
-    <span class="eyebrow">100% Free • Runs in Browser</span>
-    <h1>Interactive <span class="gradient-text">Problem-Solving Tools</span></h1>
-    <p>No sign-ups, no ads cluttering your workflow. Every tool runs instantaneously in your browser with auto-saved local state where helpful.</p>
+    <span class="eyebrow">100% Free • ${TOOLS.length} Browser Tools</span>
+    <h1>Interactive <span class="gradient-text">SEO, AI &amp; Utility Tools</span></h1>
+    <p>No sign-ups, no usage caps, no backend tracking. Every checker, generator, and calculator runs fast directly in your browser.</p>
   </div>
 </section>
 <section class="container" style="padding-bottom:64px">
-  <div class="grid-2">
-    ${TOOLS.map(renderToolCard).join('\n')}
+  <h2 style="font-family:var(--font-heading);font-size:1.4rem;margin:0 0 16px">SEO, AI Discovery &amp; Developer Tools</h2>
+  <div class="grid-3" style="margin-bottom:40px">
+    ${TOOLS.filter((t) => t.group === 'seo').map(renderToolCard).join('\n')}
   </div>
-  <div class="callout" style="margin-top:28px">
-    <strong>💡 Note on India Pincode Finder:</strong> This utility was rescued from the original Blogger drafts and upgraded with dark/light theming, fixed API fallback endpoints, recent search history, and one-click PIN copying!
+
+  <h2 style="font-family:var(--font-heading);font-size:1.4rem;margin:0 0 16px">Civic, Postal &amp; Everyday Utilities</h2>
+  <div class="grid-4">
+    ${TOOLS.filter((t) => t.group === 'utility').map(renderToolCard).join('\n')}
   </div>
+
+  <div class="doc-card glass" style="max-width:100%;margin-top:36px">
+    <div class="prose">
+      <h2>Why Use Client-Side Browser Tools on CheckNetSolution?</h2>
+      <p>Every utility in this hub is built for speed, accuracy, and privacy. Whether you need an <strong>AI search readiness checker</strong>, an <strong><code>llms.txt</code> and <code>llms-full.txt</code> generator</strong>, a <strong>Schema.org JSON-LD structured data builder</strong>, an official <strong>consumer court fee calculator</strong>, or an <strong>India Post PIN code lookup</strong>, all calculations, validations, checklists, and file exports execute directly on your device with instant copy and download controls.</p>
+      <p>Developers, bloggers, and site owners use the SEO &amp; AI suite to strengthen <strong>Googlebot crawlability</strong>, <strong>Answer Engine Optimization (AEO)</strong>, and rich snippet eligibility, while everyday Indian users rely on the civic and postal tools to verify jurisdictions, statutory fees, and document readiness before submitting official applications.</p>
+    </div>
+  </div>
+</section>`
+  })
+);
+
+// New SEO Tool 1: All-in-One Checker (llms.txt, llms-full.txt, robots.txt, sitemap.xml, rss.xml)
+writeFile(
+  'tools/seo-audit-suite/index.html',
+  renderLayout({
+    title: 'Free llms.txt, llms-full.txt, robots.txt, sitemap.xml & RSS Checker',
+    description: 'Validate llms.txt, llms-full.txt, robots.txt, sitemap.xml, and rss.xml in one click. Get a 0-100 SEO & AI readiness score and export Markdown or JSON audit reports.',
+    route: 'tools/seo-audit-suite/',
+    activeNav: 'tools',
+    includeSeoToolsJs: true,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'All-in-One SEO & AI File Checker',
+        url: absoluteUrl('tools/seo-audit-suite/'),
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'All',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+          { '@type': 'Question', name: 'What does this SEO & AI checker validate?', acceptedAnswer: { '@type': 'Answer', text: 'It checks robots.txt (crawl rules, sitemaps, AI bots), sitemap.xml (valid XML, lastmod, duplicates, HTTPS), llms.txt (H1, blockquote, Markdown links, token size), llms-full.txt (corpus size, HTML/entity leaks), and rss.xml (RSS 2.0 or Atom validity).' } },
+          { '@type': 'Question', name: 'What if a website blocks CORS fetching?', acceptedAnswer: { '@type': 'Answer', text: 'The checker automatically tries public CORS relays and also provides a Paste Raw Content tab so you can validate any file instantly even if a server blocks browser requests.' } },
+          { '@type': 'Question', name: 'Do I need both llms.txt and sitemap.xml?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. sitemap.xml helps traditional search engines like Google and Bing discover every indexable URL, while llms.txt gives AI assistants a concise, curated map of your most useful content.' } },
+          { '@type': 'Question', name: 'Where should robots.txt, sitemap.xml, llms.txt, and rss.xml live?', acceptedAnswer: { '@type': 'Answer', text: 'All five files should be served directly at your domain root (for example https://yourdomain.com/robots.txt and https://yourdomain.com/llms.txt) with HTTP 200 status and plain text or XML content types.' } },
+          { '@type': 'Question', name: 'Is my website data stored when I run an audit?', acceptedAnswer: { '@type': 'Answer', text: 'No. Everything executes directly in your browser. Nothing you paste or inspect is saved to any CheckNetSolution server.' } }
+        ]
+      }
+    ],
+    body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><a href="${BASE}tools/">Tools</a><span class="sep">/</span><span>SEO &amp; AI File Checker</span></nav>
+    <span class="eyebrow">5-in-1 Validator • Live URL or Paste</span>
+    <h1>Check <span class="gradient-text">llms.txt, Sitemap, Robots &amp; RSS</span></h1>
+    <p>Enter any website URL to audit all 5 SEO and AI-discovery files simultaneously with a 0-100 score, token counts, and downloadable Markdown/JSON reports.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:64px" id="seo-suite-tool">
+  <div class="tool-shell glass">
+    <div class="seo-tabs">
+      <button type="button" class="seo-tab active" data-suite-tab="url">Check Live Website URL</button>
+      <button type="button" class="seo-tab" data-suite-tab="paste">Paste Raw Content</button>
+    </div>
+
+    <div id="suite-url-panel">
+      <label class="tool-label" for="suite-url">Website Origin / URL</label>
+      <div class="po-search-row">
+        <input id="suite-url" type="url" class="input" placeholder="https://example.com" value="https://checknetsolution.com" />
+        <button type="button" class="btn btn-primary" id="suite-run-btn">Run 5-File Audit</button>
+        <button type="button" class="btn btn-secondary" id="suite-demo-btn">Test This Site</button>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-soft);margin-top:10px">Checks <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/llms.txt</code>, <code>/llms-full.txt</code>, and <code>/rss.xml</code> in parallel.</p>
+    </div>
+
+    <div id="suite-paste-panel" style="display:none">
+      <div class="form-field">
+        <label for="paste-type">File Type to Validate</label>
+        <select id="paste-type" class="select" style="max-width:300px">
+          <option value="llms">llms.txt</option>
+          <option value="llmsFull">llms-full.txt</option>
+          <option value="robots">robots.txt</option>
+          <option value="sitemap">sitemap.xml</option>
+          <option value="rss">rss.xml / Atom</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="paste-raw">Paste Raw File Content</label>
+        <textarea id="paste-raw" rows="8" class="textarea" placeholder="Paste your llms.txt, robots.txt, sitemap.xml, or rss.xml content here…" style="font-family:var(--font-mono);font-size:0.84rem"></textarea>
+      </div>
+      <button type="button" class="btn btn-primary" id="paste-run-btn">Validate Content</button>
+    </div>
+
+    <div id="suite-status"></div>
+    <div id="suite-output"></div>
+  </div>
+
+  <div class="tool-next-bar glass">
+    <div><strong style="font-family:var(--font-heading)">Missing llms.txt or JSON-LD Schema?</strong><div style="font-size:0.88rem;color:var(--text-muted)">Generate clean, spec-compliant files in seconds with our companion free tools.</div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="${BASE}tools/llms-generator/" class="btn btn-primary btn-sm">Generate llms.txt →</a>
+      <a href="${BASE}tools/schema-generator/" class="btn btn-secondary btn-sm">Schema Generator →</a>
+    </div>
+  </div>
+
+  <article class="doc-card glass" style="max-width:100%;margin-top:28px">
+    <div class="prose">
+      <h2>How to Use This 5-in-1 SEO &amp; AI File Checker</h2>
+      <ol>
+        <li><strong>Enter your root domain URL</strong> (for example <code>https://yourdomain.com</code>) in the Live Website URL tab and click <strong>Run 5-File Audit</strong>. You can also click <strong>Test This Site</strong> to see a live 100/100 example.</li>
+        <li><strong>Review the 0-100 readiness score</strong> for each file. Every card lists exact metrics (URL count, link count, token estimate, HTML leaks) plus actionable pass, warn, or fail notes.</li>
+        <li><strong>Use Paste Raw Content mode</strong> if a firewall or CORS policy blocks live browser fetching, or if you want to validate a draft before uploading it.</li>
+        <li><strong>Export your audit report</strong> as Markdown (<code>.md</code>) or JSON to share with developers, clients, or your SEO checklist.</li>
+      </ol>
+
+      <h2>What Each Root File Does &amp; Where to Place It</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>File</th><th>Required Live URL</th><th>Primary Purpose</th><th>Audience</th></tr></thead>
+          <tbody>
+            <tr><td><code>robots.txt</code></td><td><code>/robots.txt</code></td><td>Controls crawl permissions, declares sitemap, and notes AI bot rules</td><td>Search &amp; AI crawlers</td></tr>
+            <tr><td><code>sitemap.xml</code></td><td><code>/sitemap.xml</code></td><td>Lists canonical URLs with <code>lastmod</code> dates for fast indexing</td><td>Google, Bing, Yandex</td></tr>
+            <tr><td><code>llms.txt</code></td><td><code>/llms.txt</code></td><td>Concise Markdown index summarizing key pages and documentation</td><td>AI assistants &amp; LLMs</td></tr>
+            <tr><td><code>llms-full.txt</code></td><td><code>/llms-full.txt</code></td><td>Full plain-text knowledge corpus for single-prompt AI context</td><td>AI agents &amp; RAG</td></tr>
+            <tr><td><code>rss.xml</code></td><td><code>/rss.xml</code></td><td>Syndication feed alerting readers and aggregators to new posts</td><td>RSS readers &amp; bots</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Common Audit Issues &amp; How to Fix Them</h2>
+      <ul>
+        <li><strong><code>Disallow: /</code> in <code>robots.txt</code>:</strong> Accidentally blocks every search engine from indexing your site. Change it to <code>Allow: /</code> for public sites and keep only private/admin folders disallowed.</li>
+        <li><strong>XML syntax errors in <code>sitemap.xml</code> or <code>rss.xml</code>:</strong> Most often caused by unescaped ampersands (<code>&amp;</code>). Always encode <code>&amp;</code> as <code>&amp;amp;</code> inside XML text and URLs.</li>
+        <li><strong>Missing <code>&lt;lastmod&gt;</code> dates or HTTP links:</strong> Update every sitemap URL to <code>https://</code> and include ISO dates (<code>YYYY-MM-DD</code>) so crawlers spot freshly updated pages quickly.</li>
+        <li><strong>HTML tags or entities in <code>llms-full.txt</code>:</strong> Strip leftover <code>&lt;div&gt;</code>, <code>&lt;script&gt;</code>, and <code>&amp;nbsp;</code> tokens so LLMs waste fewer tokens on markup noise.</li>
+      </ul>
+
+      <h2>Where These Files Go on Popular Platforms</h2>
+      <ul>
+        <li><strong>GitHub Pages / Vite / React / Next.js:</strong> Save all five files inside your <code>public/</code> folder so they deploy directly to the domain root.</li>
+        <li><strong>WordPress:</strong> Use an SEO plugin (Yoast, Rank Math) for <code>sitemap_index.xml</code> and <code>robots.txt</code>, and upload <code>llms.txt</code> / <code>llms-full.txt</code> to <code>public_html/</code> via File Manager or a plugin.</li>
+        <li><strong>Netlify / Vercel / Cloudflare Pages:</strong> Place static files inside <code>public/</code> (or your configured publish directory).</li>
+      </ul>
+
+      <h2>Technical SEO, AEO &amp; GEO Readiness Explained</h2>
+      <p>A modern website needs to satisfy both classic <strong>technical SEO</strong> crawlers (Googlebot, Bingbot) and modern <strong>Answer Engine Optimization (AEO)</strong> / <strong>Generative Engine Optimization (GEO)</strong> crawlers such as GPTBot, ClaudeBot, PerplexityBot, and Google-Extended. Running a regular <strong>crawlability check</strong> catches broken XML sitemap tags, accidental <code>noindex</code> or <code>Disallow</code> blocks, duplicate canonical URLs, and malformed RSS 2.0 or Atom feeds before rankings drop.</p>
+      <p>Pairing an <strong>XML sitemap validator</strong> and <strong>robots.txt syntax tester</strong> with dedicated <strong>LLM discovery files</strong> ensures HTTP 200 status reliability, faster index discovery, and cleaner citations across both traditional search engine results pages (SERPs) and AI-powered answer engines.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>What does this SEO &amp; AI checker validate?</summary>
+          <div class="faq-answer">It checks <code>robots.txt</code> (crawl rules, sitemaps, AI bots), <code>sitemap.xml</code> (valid XML, <code>lastmod</code>, duplicates, HTTPS), <code>llms.txt</code> (H1, blockquote, Markdown links, token size), <code>llms-full.txt</code> (corpus size, HTML/entity leaks), and <code>rss.xml</code> (RSS 2.0 or Atom validity).</div>
+        </details>
+        <details class="faq-item">
+          <summary>What if a website blocks CORS fetching?</summary>
+          <div class="faq-answer">The checker automatically tries public CORS relays and also provides a <strong>Paste Raw Content</strong> tab so you can validate any file instantly even if a server blocks browser requests.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Do I need both llms.txt and sitemap.xml?</summary>
+          <div class="faq-answer">Yes. <code>sitemap.xml</code> helps traditional search engines like Google and Bing discover every indexable URL, while <code>llms.txt</code> gives AI assistants a concise, curated map of your most useful content.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Where should robots.txt, sitemap.xml, llms.txt, and rss.xml live?</summary>
+          <div class="faq-answer">All five files should be served directly at your domain root (for example <code>https://yourdomain.com/robots.txt</code> and <code>https://yourdomain.com/llms.txt</code>) with HTTP 200 status.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Is my website data stored when I run an audit?</summary>
+          <div class="faq-answer">No. Everything executes directly in your browser. Nothing you paste or inspect is saved to any CheckNetSolution server.</div>
+        </details>
+      </div>
+    </div>
+  </article>
+</section>`
+  })
+);
+
+// New SEO Tool 2: llms.txt & llms-full.txt Generator
+writeFile(
+  'tools/llms-generator/index.html',
+  renderLayout({
+    title: 'Free llms.txt & llms-full.txt Generator (with Sitemap Import)',
+    description: 'Generate llmstxt.org compliant llms.txt, llms-full.txt, and robots.txt snippets with live LLM token counts and one-click sitemap.xml import.',
+    route: 'tools/llms-generator/',
+    activeNav: 'tools',
+    includeSeoToolsJs: true,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'llms.txt & llms-full.txt Generator',
+        url: absoluteUrl('tools/llms-generator/'),
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'All',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+          { '@type': 'Question', name: 'What is the difference between llms.txt and llms-full.txt?', acceptedAnswer: { '@type': 'Answer', text: 'llms.txt is a short, curated Markdown table of contents linking to your most important pages. llms-full.txt contains the complete plain-text content of those pages so an AI model can read everything in a single prompt.' } },
+          { '@type': 'Question', name: 'Where do I place llms.txt on my website?', acceptedAnswer: { '@type': 'Answer', text: 'Place both llms.txt and llms-full.txt at the root of your domain so they are accessible at https://yourdomain.com/llms.txt and https://yourdomain.com/llms-full.txt. In GitHub Pages, Vite, Next.js, or React projects, put them inside the public/ directory.' } },
+          { '@type': 'Question', name: 'Does Google require llms.txt for SEO?', acceptedAnswer: { '@type': 'Answer', text: 'No. Google still relies primarily on HTML content, robots.txt, sitemap.xml, and structured data. However, llms.txt is a lightweight emerging standard (llmstxt.org) that helps AI assistants, coding agents, and research tools cite your site accurately.' } },
+          { '@type': 'Question', name: 'How big should llms.txt be?', acceptedAnswer: { '@type': 'Answer', text: 'Keep llms.txt concise (ideally under 4,000 tokens) with clean H1, blockquote summary, and grouped Markdown links. Put longer prose and full article text inside llms-full.txt.' } },
+          { '@type': 'Question', name: 'Can I add llms.txt on Google Blogger?', acceptedAnswer: { '@type': 'Answer', text: 'Google Blogger does not let you upload custom root .txt files directly. To host llms.txt and llms-full.txt at your domain root, migrate to a static host like GitHub Pages, Cloudflare Pages, or Netlify, or use a Cloudflare Worker route.' } }
+        ]
+      }
+    ],
+    body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><a href="${BASE}tools/">Tools</a><span class="sep">/</span><span>llms.txt Generator</span></nav>
+    <span class="eyebrow">AI Discovery • llmstxt.org Spec</span>
+    <h1><span class="gradient-text">llms.txt &amp; llms-full.txt</span> Generator</h1>
+    <p>Create clean Markdown indexes and full-text AI knowledge corpora for ChatGPT, Claude, Perplexity, and Gemini crawlers. Import URLs directly from any <code>sitemap.xml</code>.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:64px" id="llms-gen-tool">
+  <div class="tool-shell glass">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px">
+      <h2 style="font-family:var(--font-heading);font-size:1.28rem">1. Auto-Import from Sitemap (Optional)</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="lg-load-cns">Load CheckNetSolution Example</button>
+    </div>
+    <div class="po-search-row" style="margin-bottom:24px">
+      <input id="lg-import-url" type="url" class="input" placeholder="https://yourdomain.com/sitemap.xml" />
+      <button type="button" class="btn btn-primary" id="lg-import-btn">Import from Sitemap</button>
+    </div>
+
+    <h2 style="font-family:var(--font-heading);font-size:1.28rem;margin-bottom:14px">2. Site Details</h2>
+    <div class="grid-2">
+      <div class="form-field"><label for="lg-name">Site / Project Name</label><input id="lg-name" class="input" value="My Website" /></div>
+      <div class="form-field"><label for="lg-url">Base URL</label><input id="lg-url" class="input" value="https://example.com" /></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-field"><label for="lg-desc">Short Summary (Blockquote)</label><input id="lg-desc" class="input" value="Concise description of what your website, docs, or product offers." /></div>
+      <div class="form-field"><label for="lg-section">Section Heading (H2)</label><input id="lg-section" class="input" value="Key Pages" /></div>
+    </div>
+    <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.9rem;margin-bottom:22px;cursor:pointer">
+      <input type="checkbox" id="lg-include-full" checked style="accent-color:var(--cyan)" /> Link to <code>/llms-full.txt</code> inside <code>llms.txt</code>
+    </label>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <h2 style="font-family:var(--font-heading);font-size:1.28rem">3. Pages &amp; Links</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="lg-add-row">+ Add Page Row</button>
+    </div>
+    <div id="lg-rows"></div>
+
+    <div class="form-field" style="margin-top:20px">
+      <label for="lg-full-notes">Optional Extra Plain-Text Content for <code>llms-full.txt</code></label>
+      <textarea id="lg-full-notes" rows="4" class="textarea" placeholder="Paste FAQs, product overview, or plain-text docs to include in llms-full.txt…"></textarea>
+    </div>
+  </div>
+
+  <div class="tool-shell glass">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px">
+      <h2 style="font-family:var(--font-heading);font-size:1.28rem">Generated Output</h2>
+      <div id="lg-stats" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+    <div class="seo-tabs">
+      <button type="button" class="seo-tab active" data-lg-tab="llms">llms.txt</button>
+      <button type="button" class="seo-tab" data-lg-tab="full">llms-full.txt</button>
+      <button type="button" class="seo-tab" data-lg-tab="robots">robots.txt Snippet</button>
+    </div>
+    <pre class="code-out" id="lg-out-llms"></pre>
+    <pre class="code-out" id="lg-out-full" style="display:none"></pre>
+    <pre class="code-out" id="lg-out-robots" style="display:none"></pre>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">
+      <button type="button" class="btn btn-primary btn-sm" id="lg-copy-llms">Copy llms.txt</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="lg-dl-llms">Download llms.txt</button>
+      <button type="button" class="btn btn-primary btn-sm" id="lg-copy-full">Copy llms-full.txt</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="lg-dl-full">Download llms-full.txt</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="lg-copy-robots">Copy robots.txt</button>
+    </div>
+  </div>
+
+  <div class="tool-next-bar glass">
+    <div><strong style="font-family:var(--font-heading)">Ready to Test Your Live Files?</strong><div style="font-size:0.88rem;color:var(--text-muted)">Validate your generated llms.txt, sitemap, robots, and RSS feed together.</div></div>
+    <a href="${BASE}tools/seo-audit-suite/" class="btn btn-primary btn-sm">Open 5-in-1 Checker →</a>
+  </div>
+
+  <article class="doc-card glass" style="max-width:100%;margin-top:28px">
+    <div class="prose">
+      <h2>What Is <code>llms.txt</code> vs <code>llms-full.txt</code>?</h2>
+      <p>The <strong><code>llms.txt</code> standard</strong> (proposed at <code>llmstxt.org</code>) gives AI assistants and language models a clean, Markdown-formatted map of your website instead of forcing them to parse navigation bars, ads, and scripts.</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>File</th><th>Best For</th><th>Recommended Size</th><th>Content Format</th></tr></thead>
+          <tbody>
+            <tr><td><code>llms.txt</code></td><td>Quick discovery, routing &amp; citations</td><td>Under ~4,000 tokens</td><td>H1 title, blockquote summary, H2 sections, Markdown links</td></tr>
+            <tr><td><code>llms-full.txt</code></td><td>Deep Q&amp;A, RAG &amp; single-prompt reading</td><td>10k to 100k tokens</td><td>Full plain-text articles/docs separated by <code>---</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>How to Use This Generator</h2>
+      <ol>
+        <li><strong>Option A (Fastest):</strong> Paste your live <code>sitemap.xml</code> URL and click <strong>Import from Sitemap</strong> to auto-fill page links (up to 25 URLs).</li>
+        <li><strong>Option B (Manual):</strong> Enter your site name, base URL, blockquote summary, and add key pages with crisp 1-line descriptions.</li>
+        <li><strong>Add extra plain text</strong> (FAQs, policies, or documentation) in the optional box to enrich <code>llms-full.txt</code>.</li>
+        <li><strong>Check the live score &amp; token badges</strong>, then switch tabs to copy or download <code>llms.txt</code>, <code>llms-full.txt</code>, and the matching <code>robots.txt</code> discovery snippet.</li>
+      </ol>
+
+      <h2>Where to Place <code>llms.txt</code> &amp; <code>llms-full.txt</code> on Your Website</h2>
+      <p>Both files must be served directly at your <strong>domain root</strong> so crawlers find them at <code>https://yourdomain.com/llms.txt</code> and <code>https://yourdomain.com/llms-full.txt</code>:</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Platform / Framework</th><th>Exact Folder or Method</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>GitHub Pages / Vite</strong></td><td><code>public/llms.txt</code> &amp; <code>public/llms-full.txt</code></td><td>Copied automatically to <code>dist/</code> root during build</td></tr>
+            <tr><td><strong>Next.js / Astro / React</strong></td><td><code>public/llms.txt</code></td><td>Served statically at <code>/llms.txt</code></td></tr>
+            <tr><td><strong>Plain HTML Hosting (cPanel)</strong></td><td><code>public_html/llms.txt</code></td><td>Upload alongside <code>index.html</code></td></tr>
+            <tr><td><strong>WordPress</strong></td><td>Root <code>public_html/</code> or plugin</td><td>Use File Manager/SFTP or a dedicated <code>llms.txt</code> plugin</td></tr>
+            <tr><td><strong>Netlify / Vercel / Cloudflare</strong></td><td><code>public/</code> publish folder</td><td>Ensure Content-Type is <code>text/plain; charset=utf-8</code></td></tr>
+            <tr><td><strong>Google Blogger</strong></td><td>Not natively supported at root</td><td>Requires migrating to GitHub Pages/static hosting or a proxy worker</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>How to Reference Them in <code>robots.txt</code></h2>
+      <p>Copy the snippet from the <strong>robots.txt Snippet</strong> tab above and append the discovery comments at the bottom of your <code>robots.txt</code>:</p>
+      <pre class="code-out">User-agent: *
+Allow: /
+
+Sitemap: https://yourdomain.com/sitemap.xml
+
+# LLM Discovery
+# https://yourdomain.com/llms.txt
+# https://yourdomain.com/llms-full.txt</pre>
+
+      <h2>Best Practices for Better AI &amp; Search Visibility</h2>
+      <ul>
+        <li><strong>Write clear, factual summaries:</strong> Avoid marketing fluff; state exactly what problem each page solves.</li>
+        <li><strong>Keep URLs canonical &amp; HTTPS:</strong> Always link to final <code>https://</code> URLs with no redirects.</li>
+        <li><strong>Update after major launches:</strong> Whenever you add new guides or tools, regenerate or automate both files during your build step (just like CheckNetSolution does with Node.js on GitHub Pages).</li>
+        <li><strong>Verify after publishing:</strong> Open your URLs in a browser and run our <a href="${BASE}tools/seo-audit-suite/">5-in-1 SEO &amp; AI File Checker</a> to confirm 100/100 formatting.</li>
+      </ul>
+
+      <h2>Why AI Search, RAG &amp; Answer Engines Use Markdown Indexes</h2>
+      <p>Language models operate within fixed <strong>context windows</strong> and <strong>token budgets</strong>. Parsing raw HTML full of scripts, CSS, sidebars, and cookie banners wastes tokens and lowers answer accuracy. An <strong>AI-readable Markdown site directory</strong> (following the <strong>llmstxt.org specification</strong>) delivers high-signal summaries alongside clean UTF-8 plain text suited for <strong>Retrieval-Augmented Generation (RAG)</strong>, coding assistants, and research agents.</p>
+      <p>Using <strong>sitemap-to-llms conversion</strong> keeps your <strong>plain-text knowledge base</strong> aligned with canonical URLs, boosting <strong>AI search visibility</strong> across ChatGPT, Claude, Perplexity, and Gemini while supporting automated CI/CD builds on static hosts like GitHub Pages, Netlify, and Cloudflare Pages.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>What is the difference between llms.txt and llms-full.txt?</summary>
+          <div class="faq-answer"><code>llms.txt</code> is a short, curated Markdown table of contents linking to your most important pages. <code>llms-full.txt</code> contains the complete plain-text content of those pages so an AI model can read everything in a single prompt.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Where do I place llms.txt on my website?</summary>
+          <div class="faq-answer">Place both files at your domain root (<code>https://yourdomain.com/llms.txt</code> and <code>/llms-full.txt</code>). On GitHub Pages, Vite, Next.js, or React, save them inside the <code>public/</code> directory.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Does Google require llms.txt for SEO?</summary>
+          <div class="faq-answer">No. Google still relies primarily on HTML content, <code>robots.txt</code>, <code>sitemap.xml</code>, and structured data. However, <code>llms.txt</code> is a lightweight standard that helps AI assistants, coding agents, and research tools understand and cite your site accurately.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How big should llms.txt be?</summary>
+          <div class="faq-answer">Keep <code>llms.txt</code> concise (under ~4,000 tokens) with an H1 heading, blockquote summary, and grouped Markdown links. Place longer plain-text articles inside <code>llms-full.txt</code>.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I add llms.txt on Google Blogger?</summary>
+          <div class="faq-answer">Google Blogger does not let you upload custom root <code>.txt</code> files directly. To host <code>llms.txt</code> and <code>llms-full.txt</code> at your domain root, migrate to a static host like GitHub Pages, Cloudflare Pages, or Netlify.</div>
+        </details>
+      </div>
+    </div>
+  </article>
+</section>`
+  })
+);
+
+// New SEO Tool 3: Schema.org JSON-LD Markup Generator
+writeFile(
+  'tools/schema-generator/index.html',
+  renderLayout({
+    title: 'Free Schema.org JSON-LD Markup Generator (6 Types)',
+    description: 'Generate valid Google-ready JSON-LD structured data for Article, FAQPage, WebApplication, HowTo, Organization, and BreadcrumbList schemas.',
+    route: 'tools/schema-generator/',
+    activeNav: 'tools',
+    includeSeoToolsJs: true,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'Schema.org JSON-LD Generator',
+        url: absoluteUrl('tools/schema-generator/'),
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'All',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+          { '@type': 'Question', name: 'Where should I paste generated JSON-LD schema markup?', acceptedAnswer: { '@type': 'Answer', text: 'Paste the full <script type="application/ld+json"> block inside your HTML <head> section (or before </body>). Keep it accurate to the visible content on the same page.' } },
+          { '@type': 'Question', name: 'Why does Google recommend JSON-LD over Microdata?', acceptedAnswer: { '@type': 'Answer', text: 'JSON-LD keeps structured data cleanly separated from your HTML layout, making it easier to generate, maintain, validate, and debug without risking broken page styling.' } },
+          { '@type': 'Question', name: 'Can I put multiple schema blocks on one page?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. For example, a tutorial page commonly includes Article, BreadcrumbList, and FAQPage JSON-LD blocks as long as each describes content visible to users on that page.' } },
+          { '@type': 'Question', name: 'How do I test if my schema markup is valid?', acceptedAnswer: { '@type': 'Answer', text: 'After adding the snippet to your page, test the URL or code using Google Rich Results Test (search.google.com/test/rich-results) or the Schema.org Validator.' } },
+          { '@type': 'Question', name: 'Does adding schema guarantee rich snippets in Google?', acceptedAnswer: { '@type': 'Answer', text: 'No. Valid structured data makes your page eligible for rich results and helps Google and AI systems understand your entities, but Google decides when to display enhanced snippets.' } }
+        ]
+      }
+    ],
+    body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><a href="${BASE}tools/">Tools</a><span class="sep">/</span><span>Schema Generator</span></nav>
+    <span class="eyebrow">Rich Results • Structured Data</span>
+    <h1>Schema.org <span class="gradient-text">JSON-LD Generator</span></h1>
+    <p>Build clean, valid structured data markup for Google Search and AI engines. Supports 6 popular schema types with instant copy and <code>.jsonld</code> export.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:64px" id="schema-gen-tool">
+  <div class="contact-grid">
+    <div class="tool-shell glass">
+      <div class="form-field">
+        <label for="sg-type">Choose Schema Type</label>
+        <select id="sg-type" class="select">
+          <option value="Article">Article / BlogPosting</option>
+          <option value="FAQPage">FAQPage (Accordion Rich Snippet)</option>
+          <option value="WebApplication">WebApplication / Tool</option>
+          <option value="HowTo">HowTo (Step-by-Step Guide)</option>
+          <option value="Organization">Organization (Brand &amp; sameAs)</option>
+          <option value="BreadcrumbList">BreadcrumbList</option>
+        </select>
+      </div>
+      <div id="sg-fields"></div>
+    </div>
+
+    <div class="tool-shell glass" style="align-self:start">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <h2 style="font-family:var(--font-heading);font-size:1.22rem">JSON-LD Output</h2>
+        <div id="sg-status"></div>
+      </div>
+      <p style="font-size:0.84rem;color:var(--text-muted)">Paste this snippet inside your page's <code>&lt;head&gt;</code> tag.</p>
+      <pre class="code-out" id="sg-output"></pre>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+        <button type="button" class="btn btn-primary btn-sm" id="sg-copy-btn">Copy &lt;script&gt; Tag</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="sg-dl-btn">Download .jsonld</button>
+        <a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Google Rich Results Test ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <article class="doc-card glass" style="max-width:100%;margin-top:28px">
+    <div class="prose">
+      <h2>Which Schema Type Should You Choose?</h2>
+      <p>Structured data (<strong>Schema.org JSON-LD</strong>) helps Google Search, Bing, and AI answer engines understand exactly what a page represents instead of guessing from raw HTML.</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Schema Type</th><th>Best Used On</th><th>SEO / Rich Result Benefit</th></tr></thead>
+          <tbody>
+            <tr><td><code>Article</code></td><td>Blog posts, tutorials, news guides</td><td>Shows headline, author, publish date &amp; image signals</td></tr>
+            <tr><td><code>FAQPage</code></td><td>Pages with visible Q&amp;A sections</td><td>Helps search engines &amp; AI quote exact answers</td></tr>
+            <tr><td><code>WebApplication</code></td><td>Calculators, checkers &amp; online tools</td><td>Identifies page as a free/paid interactive utility</td></tr>
+            <tr><td><code>HowTo</code></td><td>Step-by-step instructional guides</td><td>Clarifies sequential steps cleanly for crawlers</td></tr>
+            <tr><td><code>Organization</code></td><td>Homepage &amp; About page</td><td>Strengthens brand identity &amp; <code>sameAs</code> links</td></tr>
+            <tr><td><code>BreadcrumbList</code></td><td>All inner posts, tools &amp; categories</td><td>Clean site hierarchy path in search snippets</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Where to Paste the Generated JSON-LD Code</h2>
+      <ul>
+        <li><strong>Static HTML / GitHub Pages / Vite:</strong> Paste the entire <code>&lt;script type="application/ld+json"&gt;...&lt;/script&gt;</code> block inside the page's <code>&lt;head&gt;</code> tag.</li>
+        <li><strong>WordPress:</strong> Add it using a custom HTML block, header injection plugin, or your SEO plugin's custom schema field (avoid duplicating schema already output by Yoast or Rank Math).</li>
+        <li><strong>Google Blogger:</strong> Paste post-specific markup inside the post's <strong>HTML view</strong>, or place sitewide <code>Organization</code> schema inside <strong>Theme → Edit HTML</strong> above <code>&lt;/head&gt;</code>.</li>
+        <li><strong>Next.js / React:</strong> Inject the JSON string inside a <code>&lt;script type="application/ld+json" dangerouslySetInnerHTML=... /&gt;</code> element or your metadata helper.</li>
+      </ul>
+
+      <h2>How to Test &amp; Avoid Common Mistakes</h2>
+      <ul>
+        <li><strong>Validate before indexing:</strong> Click <strong>Google Rich Results Test ↗</strong> above and paste your live URL or code snippet to verify zero critical errors.</li>
+        <li><strong>Match visible content:</strong> Only mark up facts, FAQs, steps, and ratings that visitors can actually read on that page.</li>
+        <li><strong>Use absolute HTTPS URLs:</strong> Always include <code>https://</code> in <code>url</code>, <code>image</code>, <code>logo</code>, and <code>item</code> fields.</li>
+        <li><strong>Avoid duplicate conflicting blocks:</strong> Do not paste two different <code>Article</code> or <code>Organization</code> definitions with conflicting names on the same page.</li>
+      </ul>
+
+      <h2>Semantic SEO, Entity Signals &amp; Rich Snippet Eligibility</h2>
+      <p>Beyond basic keywords, Google relies on <strong>entity disambiguation</strong> and <strong>Knowledge Graph signals</strong> to connect your brand, author, articles, and free tools. Clean <strong>JSON-LD structured data</strong> outperforms legacy Microdata and RDFa because it stays decoupled from layout markup and maps key properties explicitly (<code>headline</code>, <code>datePublished</code>, <code>dateModified</code>, <code>mainEntity</code>, and <code>itemListElement</code>).</p>
+      <p>Adding accurate <code>Organization</code> <code>sameAs</code> profiles reinforces <strong>E-E-A-T trust signals</strong>, while valid <code>FAQPage</code>, <code>HowTo</code>, <code>BreadcrumbList</code>, and <code>WebApplication</code> markup improves <strong>SERP click-through rate (CTR)</strong> and machine readability across both Google Rich Results and AI answer engines.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Where should I paste generated JSON-LD schema markup?</summary>
+          <div class="faq-answer">Paste the full <code>&lt;script type="application/ld+json"&gt;</code> block inside your HTML <code>&lt;head&gt;</code> section (or before <code>&lt;/body&gt;</code>). Keep it accurate to the visible content on the same page.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Why does Google recommend JSON-LD over Microdata?</summary>
+          <div class="faq-answer">JSON-LD keeps structured data cleanly separated from your HTML layout, making it easier to generate, maintain, validate, and debug without risking broken page styling.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I put multiple schema blocks on one page?</summary>
+          <div class="faq-answer">Yes. For example, a tutorial page commonly includes <code>Article</code>, <code>BreadcrumbList</code>, and <code>FAQPage</code> JSON-LD blocks as long as each describes content visible to users on that page.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How do I test if my schema markup is valid?</summary>
+          <div class="faq-answer">After adding the snippet to your page, test the URL or code using <strong>Google Rich Results Test</strong> or the Schema.org Validator.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Does adding schema guarantee rich snippets in Google?</summary>
+          <div class="faq-answer">No. Valid structured data makes your page eligible for rich results and helps Google and AI systems understand your entities, while Google decides when to display enhanced snippets.</div>
+        </details>
+      </div>
+    </div>
+  </article>
 </section>`
   })
 );
@@ -986,6 +1509,18 @@ writeFile(
   ${renderFeeCalculatorWidget(false)}
   <h2 style="font-family:var(--font-heading);margin:32px 0 12px">Full Official Fee Schedule Reference</h2>
   ${FEE_TABLE_HTML}
+  <div class="doc-card glass" style="max-width:100%;margin-top:26px">
+    <div class="prose">
+      <h2>How Pecuniary Jurisdiction &amp; Consideration Paid Work</h2>
+      <p>Under the <strong>Consumer Protection Act, 2019</strong> and Government of India Gazette Notification <strong>G.S.R. 892(E)</strong>, both your <strong>commission tier</strong> (District Commission / DCDRC, State Commission / SCDRC, or National Commission / NCDRC) and your statutory filing fee are determined by the <strong>value of goods or services paid as consideration</strong>, not by the extra compensation or mental-agony amount you claim.</p>
+      <ul>
+        <li><strong>Up to ₹5,00,000 (Five Lakh):</strong> NIL (zero rupee) filing fee at the District Commission.</li>
+        <li><strong>₹5 Lakh to ₹50 Lakh:</strong> Nominal slab fee between ₹200 and ₹1,000 paid digitally via the e-Jagriti checkout gateway.</li>
+        <li><strong>₹50 Lakh to ₹2 Crore:</strong> State Consumer Disputes Redressal Commission (₹2,000 to ₹2,500).</li>
+        <li><strong>Above ₹2 Crore:</strong> National Consumer Disputes Redressal Commission (₹3,000 to ₹7,500).</li>
+      </ul>
+    </div>
+  </div>
   <p style="margin-top:18px;color:var(--text-muted)">Need the complete written breakdown? Read <a href="${BASE}posts/consumer-court-fee-schedule-india/">Demystifying Consumer Court Fees in India →</a></p>
   <div class="tool-next-bar glass">
     <div><strong style="font-family:var(--font-heading)">Next Recommended Step</strong><div style="font-size:0.88rem;color:var(--text-muted)">Verify your District Commission locality and copy the exact court header.</div></div>
@@ -1041,6 +1576,13 @@ writeFile(
     </button>
     <figcaption>Mumbai Suburban District Collector Office administrative building, Bandra East</figcaption>
   </figure>
+  <div class="doc-card glass" style="max-width:100%;margin-top:24px">
+    <div class="prose">
+      <h2>Territorial Jurisdiction Under the Consumer Protection Act, 2019</h2>
+      <p>Choosing the right District Commission prevents immediate scrutiny reverts on e-Jagriti. Under Section 34 of the Act, you may generally file where the <strong>complainant resides or personally works for gain</strong>, where the <strong>opposite party's registered office or branch operates</strong>, or where the <strong>cause of action</strong> (purchase, payment, delivery, or deficiency) wholly or partly arose.</p>
+      <p>In Greater Mumbai, the <strong>Mumbai Suburban District Commission (Bandra East)</strong> covers the Western Suburban line (Bandra to Dahisar), Eastern Suburban belt (Kurla to Mulund), and South-East Suburban zone (Chembur, Govandi, Mankhurd). Island city localities such as Colaba, Fort, CST, Byculla, Dadar, and Worli fall under the <strong>South Mumbai District Commission</strong>. Nearby cities such as Thane, Navi Mumbai, Kalyan, and Vasai-Virar have their own separate District Commissions.</p>
+    </div>
+  </div>
   <p style="color:var(--text-muted)">Read the full field guide: <a href="${BASE}posts/understanding-mumbai-suburban-consumer-court-jurisdiction/">Understanding Mumbai Suburban Consumer Court Jurisdiction →</a></p>
   <div class="tool-next-bar glass">
     <div><strong style="font-family:var(--font-heading)">Next Recommended Step</strong><div style="font-size:0.88rem;color:var(--text-muted)">Track all 5 mandatory PDFs and formatting checks before submitting on e-Jagriti.</div></div>
@@ -1149,6 +1691,13 @@ writeFile(
     <div class="copy-box" id="revert-reply-out"></div>
     <button type="button" class="btn btn-primary btn-sm" id="copy-revert-reply" style="margin-top:12px">Copy Reply Text</button>
   </div>
+  <div class="doc-card glass" style="max-width:100%;margin-top:24px">
+    <div class="prose">
+      <h2>Clearing e-Jagriti Scrutiny Objections as a Party-in-Person</h2>
+      <p>When filing a consumer complaint online without an advocate (<strong>party-in-person / pro se filing</strong>), the registry's scrutiny cell verifies document readability, formatting standards (such as <strong>Times New Roman 14pt</strong>, left binding margin, and top stamp space), PDF file size limits (under <strong>10 MB</strong>), modular <strong>sub-section pagination prefix tags</strong>, and a properly stamped <strong>notarised verification affidavit</strong>.</p>
+      <p>If your application status changes to <strong>Reverted</strong>, never create a duplicate filing. Edit your existing case, replace only the flagged PDF or field, paste a clear single-paragraph clarification into the portal Reply box, and resubmit cleanly.</p>
+    </div>
+  </div>
   <div class="tool-next-bar glass">
     <div><strong style="font-family:var(--font-heading)">Need Pre-Formatted Templates?</strong><div style="font-size:0.88rem;color:var(--text-muted)">Explore the optional 5-file Word (.docx) bundle or read our complete no-lawyer guide.</div></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -1234,6 +1783,8 @@ writeFile(
       </div>
       <h2>Understanding HO, SO &amp; BO</h2>
       <p><strong>HO</strong> stands for Head Office (the main district office), <strong>SO</strong> for Sub Office (reporting to a Head Office), and <strong>BO</strong> for Branch Office (serving rural areas). A <strong>Delivery</strong> office dispatches mail directly to recipients, whereas a <strong>Non-Delivery</strong> office accepts bookings while a nearby parent office handles delivery.</p>
+      <h2>Why Accurate PIN Codes Matter for Official Forms &amp; Couriers</h2>
+      <p>India's 6-digit <strong>Postal Index Number (PIN)</strong> directory prevents misrouted speed post deliveries, rejected banking KYC updates, GST/address mismatches, and incorrect <strong>Memo of Parties</strong> respondent addresses when serving legal notices or filing online consumer complaints. Every lookup includes postal division, region, district, state, and delivery branch type across all 28 states, 8 union territories, and the Army Postal Service (Zone 9).</p>
     </div>
   </div>
 </section>`
@@ -1272,6 +1823,8 @@ writeFile(
         <div class="result-tile"><strong>03. Clear Disclaimers</strong><p style="margin:6px 0 0;font-size:0.88rem;color:var(--text-muted)">We clearly distinguish educational guidance from formal legal advice by a registered advocate.</p></div>
         <div class="result-tile"><strong>04. Fast &amp; Accessible</strong><p style="margin:6px 0 0;font-size:0.88rem;color:var(--text-muted)">Static HTML hosted on GitHub Pages with Dark/Light reading modes, print support, and zero bloat.</p></div>
       </div>
+      <h2>Editorial Scope &amp; Technical Methodology</h2>
+      <p>CheckNetSolution is built as a long-term <strong>multi-domain digital resource</strong> spanning Indian civic and consumer rights workflows, free browser-based <strong>technical SEO and AI-discovery tools</strong> (<code>llms.txt</code>, <code>sitemap.xml</code>, <code>robots.txt</code>, <code>rss.xml</code>, JSON-LD Schema), postal lookup utilities, and practical software/networking troubleshooting. Guides prioritize primary sources, real screenshots, transparent disclaimers, and client-side privacy so readers can solve problems accurately without paywalls or cluttered pop-ups.</p>
       <h2>Meet the Founder</h2>
       <div class="result-tile" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
         <div class="author-avatar" style="width:52px;height:52px;font-size:1.1rem">BN</div>

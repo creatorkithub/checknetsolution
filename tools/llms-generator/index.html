@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="cns-base" content="/" />
+  <title>Free llms.txt &amp; llms-full.txt Generator (with Sitemap Import) | CheckNetSolution</title>
+  <meta name="description" content="Generate llmstxt.org compliant llms.txt, llms-full.txt, and robots.txt snippets with live LLM token counts and one-click sitemap.xml import." />
+  <meta name="google-adsense-account" content="ca-pub-4032375955420309" />
+  <link rel="canonical" href="https://checknetsolution.com/tools/llms-generator/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="alternate" type="application/rss+xml" title="CheckNetSolution RSS Feed" href="/rss.xml" />
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:site_name" content="CheckNetSolution" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free llms.txt &amp; llms-full.txt Generator (with Sitemap Import) | CheckNetSolution" />
+  <meta property="og:description" content="Generate llmstxt.org compliant llms.txt, llms-full.txt, and robots.txt snippets with live LLM token counts and one-click sitemap.xml import." />
+  <meta property="og:url" content="https://checknetsolution.com/tools/llms-generator/" />
+  <meta property="og:image" content="https://checknetsolution.com/images/consumer-court-infographic.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free llms.txt &amp; llms-full.txt Generator (with Sitemap Import) | CheckNetSolution" />
+  <meta name="twitter:description" content="Generate llmstxt.org compliant llms.txt, llms-full.txt, and robots.txt snippets with live LLM token counts and one-click sitemap.xml import." />
+  <meta name="twitter:image" content="https://checknetsolution.com/images/consumer-court-infographic.jpg" />
+
+  <!-- Prevent theme flash -->
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('cns_theme_v1');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch(e){}
+    })();
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../../src/styles/main.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"llms.txt & llms-full.txt Generator","url":"https://checknetsolution.com/tools/llms-generator/","applicationCategory":"DeveloperApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between llms.txt and llms-full.txt?","acceptedAnswer":{"@type":"Answer","text":"llms.txt is a short, curated Markdown table of contents linking to your most important pages. llms-full.txt contains the complete plain-text content of those pages so an AI model can read everything in a single prompt."}},{"@type":"Question","name":"Where do I place llms.txt on my website?","acceptedAnswer":{"@type":"Answer","text":"Place both llms.txt and llms-full.txt at the root of your domain so they are accessible at https://yourdomain.com/llms.txt and https://yourdomain.com/llms-full.txt. In GitHub Pages, Vite, Next.js, or React projects, put them inside the public/ directory."}},{"@type":"Question","name":"Does Google require llms.txt for SEO?","acceptedAnswer":{"@type":"Answer","text":"No. Google still relies primarily on HTML content, robots.txt, sitemap.xml, and structured data. However, llms.txt is a lightweight emerging standard (llmstxt.org) that helps AI assistants, coding agents, and research tools cite your site accurately."}},{"@type":"Question","name":"How big should llms.txt be?","acceptedAnswer":{"@type":"Answer","text":"Keep llms.txt concise (ideally under 4,000 tokens) with clean H1, blockquote summary, and grouped Markdown links. Put longer prose and full article text inside llms-full.txt."}},{"@type":"Question","name":"Can I add llms.txt on Google Blogger?","acceptedAnswer":{"@type":"Answer","text":"Google Blogger does not let you upload custom root .txt files directly. To host llms.txt and llms-full.txt at your domain root, migrate to a static host like GitHub Pages, Cloudflare Pages, or Netlify, or use a Cloudflare Worker route."}}]}</script>
+
+  <!-- Production-only GTM, GA4 & AdSense (skips localhost) -->
+  <script>
+    if (location.hostname === 'checknetsolution.com' || location.hostname === 'www.checknetsolution.com') {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WHRGP4SP';
+      document.head.appendChild(gtm);
+
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-N5M98SBL68';
+      document.head.appendChild(s);
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-N5M98SBL68');
+      var ad = document.createElement('script');
+      ad.async = true;
+      ad.crossOrigin = 'anonymous';
+      ad.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4032375955420309';
+      document.head.appendChild(ad);
+    }
+  </script>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/" class="brand" aria-label="CheckNetSolution Home">
+        <span class="brand-mark">C</span>
+        <span>CheckNet<span class="accent">Solution</span></span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/" class="">Home</a></li>
+        <li><a href="/articles/" class="">Guides</a></li>
+        <li><a href="/tools/" class="active">Free Tools</a></li>
+        <li><a href="/about/" class="">About</a></li>
+        <li><a href="/contact/" class="">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="search-trigger" data-open-search aria-label="Search guides and tools">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="search-label">Search</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <a href="/articles/?cat=saved" class="icon-btn" title="Saved Guides" aria-label="Saved Guides" style="position:relative;width:auto;padding:0 10px;gap:4px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span class="bookmark-count" style="display:none">0</span>
+        </a>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle theme"></button>
+        <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile Navigation">
+    <a href="/">Home</a>
+    <a href="/articles/">All Guides (10)</a>
+    <a href="/tools/">Free Interactive Tools (7)</a>
+    <a href="/about/">About &amp; Standards</a>
+    <a href="/contact/">Contact</a>
+  </nav>
+
+  <main>
+    
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="/tools/">Tools</a><span class="sep">/</span><span>llms.txt Generator</span></nav>
+    <span class="eyebrow">AI Discovery • llmstxt.org Spec</span>
+    <h1><span class="gradient-text">llms.txt &amp; llms-full.txt</span> Generator</h1>
+    <p>Create clean Markdown indexes and full-text AI knowledge corpora for ChatGPT, Claude, Perplexity, and Gemini crawlers. Import URLs directly from any <code>sitemap.xml</code>.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:64px" id="llms-gen-tool">
+  <div class="tool-shell glass">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px">
+      <h2 style="font-family:var(--font-heading);font-size:1.28rem">1. Auto-Import from Sitemap (Optional)</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="lg-load-cns">Load CheckNetSolution Example</button>
+    </div>
+    <div class="po-search-row" style="margin-bottom:24px">
+      <input id="lg-import-url" type="url" class="input" placeholder="https://yourdomain.com/sitemap.xml" />
+      <button type="button" class="btn btn-primary" id="lg-import-btn">Import from Sitemap</button>
+    </div>
+
+    <h2 style="font-family:var(--font-heading);font-size:1.28rem;margin-bottom:14px">2. Site Details</h2>
+    <div class="grid-2">
+      <div class="form-field"><label for="lg-name">Site / Project Name</label><input id="lg-name" class="input" value="My Website" /></div>
+      <div class="form-field"><label for="lg-url">Base URL</label><input id="lg-url" class="input" value="https://example.com" /></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-field"><label for="lg-desc">Short Summary (Blockquote)</label><input id="lg-desc" class="input" value="Concise description of what your website, docs, or product offers." /></div>
+      <div class="form-field"><label for="lg-section">Section Heading (H2)</label><input id="lg-section" class="input" value="Key Pages" /></div>
+    </div>
+    <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.9rem;margin-bottom:22px;cursor:pointer">
+      <input type="checkbox" id="lg-include-full" checked style="accent-color:var(--cyan)" /> Link to <code>/llms-full.txt</code> inside <code>llms.txt</code>
+    </label>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <h2 style="font-family:var(--font-heading);font-size:1.28rem">3. Pages &amp; Links</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="lg-add-row">+ Add Page Row</button>
+    </div>
+    <div id="lg-rows"></div>
+
+    <div class="form-field" style="margin-top:20px">
+      <label for="lg-full-notes">Optional Extra Plain-Text Content for <code>llms-full.txt</code></label>
+      <textarea id="lg-full-notes" rows="4" class="textarea" placeholder="Paste FAQs, product overview, or plain-text docs to include in llms-full.txt…"></textarea>
+    </div>
+  </div>
+
+  <div class="tool-shell glass">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px">
+      <h2 style="font-family:var(--font-heading);font-size:1.28rem">Generated Output</h2>
+      <div id="lg-stats" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+    <div class="seo-tabs">
+      <button type="button" class="seo-tab active" data-lg-tab="llms">llms.txt</button>
+      <button type="button" class="seo-tab" data-lg-tab="full">llms-full.txt</button>
+      <button type="button" class="seo-tab" data-lg-tab="robots">robots.txt Snippet</button>
+    </div>
+    <pre class="code-out" id="lg-out-llms"></pre>
+    <pre class="code-out" id="lg-out-full" style="display:none"></pre>
+    <pre class="code-out" id="lg-out-robots" style="display:none"></pre>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">
+      <button type="button" class="btn btn-primary btn-sm" id="lg-copy-llms">Copy llms.txt</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="lg-dl-llms">Download llms.txt</button>
+      <button type="button" class="btn btn-primary btn-sm" id="lg-copy-full">Copy llms-full.txt</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="lg-dl-full">Download llms-full.txt</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="lg-copy-robots">Copy robots.txt</button>
+    </div>
+  </div>
+
+  <div class="tool-next-bar glass">
+    <div><strong style="font-family:var(--font-heading)">Ready to Test Your Live Files?</strong><div style="font-size:0.88rem;color:var(--text-muted)">Validate your generated llms.txt, sitemap, robots, and RSS feed together.</div></div>
+    <a href="/tools/seo-audit-suite/" class="btn btn-primary btn-sm">Open 5-in-1 Checker →</a>
+  </div>
+
+  <article class="doc-card glass" style="max-width:100%;margin-top:28px">
+    <div class="prose">
+      <h2>What Is <code>llms.txt</code> vs <code>llms-full.txt</code>?</h2>
+      <p>The <strong><code>llms.txt</code> standard</strong> (proposed at <code>llmstxt.org</code>) gives AI assistants and language models a clean, Markdown-formatted map of your website instead of forcing them to parse navigation bars, ads, and scripts.</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>File</th><th>Best For</th><th>Recommended Size</th><th>Content Format</th></tr></thead>
+          <tbody>
+            <tr><td><code>llms.txt</code></td><td>Quick discovery, routing &amp; citations</td><td>Under ~4,000 tokens</td><td>H1 title, blockquote summary, H2 sections, Markdown links</td></tr>
+            <tr><td><code>llms-full.txt</code></td><td>Deep Q&amp;A, RAG &amp; single-prompt reading</td><td>10k to 100k tokens</td><td>Full plain-text articles/docs separated by <code>---</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>How to Use This Generator</h2>
+      <ol>
+        <li><strong>Option A (Fastest):</strong> Paste your live <code>sitemap.xml</code> URL and click <strong>Import from Sitemap</strong> to auto-fill page links (up to 25 URLs).</li>
+        <li><strong>Option B (Manual):</strong> Enter your site name, base URL, blockquote summary, and add key pages with crisp 1-line descriptions.</li>
+        <li><strong>Add extra plain text</strong> (FAQs, policies, or documentation) in the optional box to enrich <code>llms-full.txt</code>.</li>
+        <li><strong>Check the live score &amp; token badges</strong>, then switch tabs to copy or download <code>llms.txt</code>, <code>llms-full.txt</code>, and the matching <code>robots.txt</code> discovery snippet.</li>
+      </ol>
+
+      <h2>Where to Place <code>llms.txt</code> &amp; <code>llms-full.txt</code> on Your Website</h2>
+      <p>Both files must be served directly at your <strong>domain root</strong> so crawlers find them at <code>https://yourdomain.com/llms.txt</code> and <code>https://yourdomain.com/llms-full.txt</code>:</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Platform / Framework</th><th>Exact Folder or Method</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>GitHub Pages / Vite</strong></td><td><code>public/llms.txt</code> &amp; <code>public/llms-full.txt</code></td><td>Copied automatically to <code>dist/</code> root during build</td></tr>
+            <tr><td><strong>Next.js / Astro / React</strong></td><td><code>public/llms.txt</code></td><td>Served statically at <code>/llms.txt</code></td></tr>
+            <tr><td><strong>Plain HTML Hosting (cPanel)</strong></td><td><code>public_html/llms.txt</code></td><td>Upload alongside <code>index.html</code></td></tr>
+            <tr><td><strong>WordPress</strong></td><td>Root <code>public_html/</code> or plugin</td><td>Use File Manager/SFTP or a dedicated <code>llms.txt</code> plugin</td></tr>
+            <tr><td><strong>Netlify / Vercel / Cloudflare</strong></td><td><code>public/</code> publish folder</td><td>Ensure Content-Type is <code>text/plain; charset=utf-8</code></td></tr>
+            <tr><td><strong>Google Blogger</strong></td><td>Not natively supported at root</td><td>Requires migrating to GitHub Pages/static hosting or a proxy worker</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>How to Reference Them in <code>robots.txt</code></h2>
+      <p>Copy the snippet from the <strong>robots.txt Snippet</strong> tab above and append the discovery comments at the bottom of your <code>robots.txt</code>:</p>
+      <pre class="code-out">User-agent: *
+Allow: /
+
+Sitemap: https://yourdomain.com/sitemap.xml
+
+# LLM Discovery
+# https://yourdomain.com/llms.txt
+# https://yourdomain.com/llms-full.txt</pre>
+
+      <h2>Best Practices for Better AI &amp; Search Visibility</h2>
+      <ul>
+        <li><strong>Write clear, factual summaries:</strong> Avoid marketing fluff; state exactly what problem each page solves.</li>
+        <li><strong>Keep URLs canonical &amp; HTTPS:</strong> Always link to final <code>https://</code> URLs with no redirects.</li>
+        <li><strong>Update after major launches:</strong> Whenever you add new guides or tools, regenerate or automate both files during your build step (just like CheckNetSolution does with Node.js on GitHub Pages).</li>
+        <li><strong>Verify after publishing:</strong> Open your URLs in a browser and run our <a href="/tools/seo-audit-suite/">5-in-1 SEO &amp; AI File Checker</a> to confirm 100/100 formatting.</li>
+      </ul>
+
+      <h2>Why AI Search, RAG &amp; Answer Engines Use Markdown Indexes</h2>
+      <p>Language models operate within fixed <strong>context windows</strong> and <strong>token budgets</strong>. Parsing raw HTML full of scripts, CSS, sidebars, and cookie banners wastes tokens and lowers answer accuracy. An <strong>AI-readable Markdown site directory</strong> (following the <strong>llmstxt.org specification</strong>) delivers high-signal summaries alongside clean UTF-8 plain text suited for <strong>Retrieval-Augmented Generation (RAG)</strong>, coding assistants, and research agents.</p>
+      <p>Using <strong>sitemap-to-llms conversion</strong> keeps your <strong>plain-text knowledge base</strong> aligned with canonical URLs, boosting <strong>AI search visibility</strong> across ChatGPT, Claude, Perplexity, and Gemini while supporting automated CI/CD builds on static hosts like GitHub Pages, Netlify, and Cloudflare Pages.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>What is the difference between llms.txt and llms-full.txt?</summary>
+          <div class="faq-answer"><code>llms.txt</code> is a short, curated Markdown table of contents linking to your most important pages. <code>llms-full.txt</code> contains the complete plain-text content of those pages so an AI model can read everything in a single prompt.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Where do I place llms.txt on my website?</summary>
+          <div class="faq-answer">Place both files at your domain root (<code>https://yourdomain.com/llms.txt</code> and <code>/llms-full.txt</code>). On GitHub Pages, Vite, Next.js, or React, save them inside the <code>public/</code> directory.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Does Google require llms.txt for SEO?</summary>
+          <div class="faq-answer">No. Google still relies primarily on HTML content, <code>robots.txt</code>, <code>sitemap.xml</code>, and structured data. However, <code>llms.txt</code> is a lightweight standard that helps AI assistants, coding agents, and research tools understand and cite your site accurately.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How big should llms.txt be?</summary>
+          <div class="faq-answer">Keep <code>llms.txt</code> concise (under ~4,000 tokens) with an H1 heading, blockquote summary, and grouped Markdown links. Place longer plain-text articles inside <code>llms-full.txt</code>.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I add llms.txt on Google Blogger?</summary>
+          <div class="faq-answer">Google Blogger does not let you upload custom root <code>.txt</code> files directly. To host <code>llms.txt</code> and <code>llms-full.txt</code> at your domain root, migrate to a static host like GitHub Pages, Cloudflare Pages, or Netlify.</div>
+        </details>
+      </div>
+    </div>
+  </article>
+</section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="brand">
+            <span class="brand-mark">C</span>
+            <span>CheckNet<span class="accent">Solution</span></span>
+          </a>
+          <p>Your digital hub for multi-domain problem solving. Practical, field-tested guides, templates, and free digital utilities across tech, networking, governance, consumer rights, and everyday problem solving.</p>
+          <p style="font-size:0.82rem;margin-top:10px">Built with static performance for GitHub Pages · <a href="/rss.xml">RSS Feed</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>Guides</h4>
+          <a href="/articles/">All 10 Guides</a>
+          <a href="/posts/file-ejagriti-consumer-complaint-mumbai-suburban-without-lawyer/">File Without a Lawyer</a>
+          <a href="/posts/consumer-court-fee-schedule-india/">Court Fee Schedule</a>
+          <a href="/posts/e-jagriti-application-reverted-how-to-fix-scrutiny-remarks/">Fix Reverted Case</a>
+        </div>
+        <div class="footer-col">
+          <h4>Free Tools</h4>
+          <a href="/tools/seo-audit-suite/">All-in-One SEO & AI File Checker</a>
+          <a href="/tools/llms-generator/">llms.txt & llms-full.txt Generator</a>
+          <a href="/tools/schema-generator/">Schema.org JSON-LD Generator</a>
+          <a href="/tools/fee-calculator/">Consumer Court Fee Calculator</a>
+          <a href="/tools/jurisdiction-checker/">Mumbai Suburban Jurisdiction Checker</a>
+          <a href="/tools/filing-checklist/">Filing Checklist & Revert Reply Builder</a>
+          <a href="/tools/pincode-finder/">India Pincode Finder</a>
+        </div>
+        <div class="footer-col">
+          <h4>Policies &amp; Info</h4>
+          <a href="/about/">About Us</a>
+          <a href="/contact/">Contact Us</a>
+          <a href="/privacy-policy/">Privacy Policy</a>
+          <a href="/terms/">Terms of Service</a>
+          <a href="/refund-policy/">Refund Policy</a>
+          <a href="/disclaimer/">Legal Disclaimer</a>
+          <a href="https://www.linkedin.com/in/balachandar-nadar" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 CheckNetSolution. Maintained by Balachandar Nadar.</span>
+        <span>Independent multi-domain educational hub. Solutions are informational and not professional legal advice.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Global Search Modal (Ctrl+K) -->
+  <div class="modal-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-label="Search CheckNetSolution">
+    <div class="search-modal">
+      <div class="search-modal-top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-soft)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="global-search-input" placeholder="Search guides, errors, fees, pincode, checklist…" autocomplete="off" />
+        <kbd style="font-family:var(--font-mono);font-size:0.74rem;padding:3px 7px;border-radius:6px;border:1px solid var(--border);color:var(--text-soft)">ESC</kbd>
+      </div>
+      <div class="search-modal-results" id="global-search-results"></div>
+      <div class="search-modal-foot">
+        <span>Use ↑ ↓ arrows to navigate · Enter to open</span>
+        <span>Powered by local instant index</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox-backdrop" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="" />
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Scroll to Top -->
+  <button type="button" id="scroll-top-btn" aria-label="Scroll to top">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script type="module" src="../../src/js/app.js"></script>
+  
+  <script type="module" src="../../src/js/seo-tools.js"></script>
+</body>
+</html>

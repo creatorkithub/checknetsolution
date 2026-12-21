@@ -212,7 +212,38 @@ export const POST_META_OVERRIDES = {
 
 export const TOOLS = [
   {
+    slug: 'seo-audit-suite',
+    group: 'seo',
+    title: 'All-in-One SEO & AI File Checker',
+    shortDesc: 'Check llms.txt, llms-full.txt, robots.txt, sitemap.xml, and rss.xml in one click by URL or pasted text with a 0-100 readiness score.',
+    icon: '◎',
+    accent: 'cyan',
+    badge: '5-in-1 Checker',
+    stats: 'URL + Paste Mode'
+  },
+  {
+    slug: 'llms-generator',
+    group: 'seo',
+    title: 'llms.txt & llms-full.txt Generator',
+    shortDesc: 'Generate spec-compliant llms.txt, llms-full.txt, and robots.txt discovery snippets with live token counts and sitemap auto-import.',
+    icon: '✦',
+    accent: 'indigo',
+    badge: 'AI Discovery',
+    stats: 'Auto-import sitemap'
+  },
+  {
+    slug: 'schema-generator',
+    group: 'seo',
+    title: 'Schema.org JSON-LD Generator',
+    shortDesc: 'Build valid Article, FAQPage, WebApplication, HowTo, Organization, and BreadcrumbList JSON-LD markup with instant copy and download.',
+    icon: '{ }',
+    accent: 'emerald',
+    badge: '6 Schema Types',
+    stats: 'Copy & .jsonld export'
+  },
+  {
     slug: 'fee-calculator',
+    group: 'utility',
     title: 'Consumer Court Fee Calculator',
     shortDesc: 'Calculate exact District, State, or National Commission filing fees under official G.S.R. 892(E) rules.',
     icon: '₹',
@@ -222,6 +253,7 @@ export const TOOLS = [
   },
   {
     slug: 'jurisdiction-checker',
+    group: 'utility',
     title: 'Mumbai Suburban Jurisdiction Checker',
     shortDesc: 'Search any Mumbai locality to confirm Bandra East vs South Mumbai jurisdiction & copy the exact court header.',
     icon: '⚖',
@@ -231,6 +263,7 @@ export const TOOLS = [
   },
   {
     slug: 'filing-checklist',
+    group: 'utility',
     title: 'Filing Checklist & Revert Reply Builder',
     shortDesc: 'Track your 5-document e-Jagriti kit with saved progress and generate copy-ready replies for scrutiny remarks.',
     icon: '✓',
@@ -240,6 +273,7 @@ export const TOOLS = [
   },
   {
     slug: 'pincode-finder',
+    group: 'utility',
     title: 'India Pincode Finder',
     shortDesc: 'Instantly look up any 6-digit Indian PIN code or area name for official post office branch, district & delivery status.',
     icon: '〒',

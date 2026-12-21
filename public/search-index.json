@@ -70,6 +70,27 @@
     "tags": "Templates Consumer Court e-Jagriti Format Legal Formats Mumbai Suburban Maharashtra"
   },
   {
+    "title": "All-in-One SEO & AI File Checker",
+    "description": "Check llms.txt, llms-full.txt, robots.txt, sitemap.xml, and rss.xml in one click by URL or pasted text with a 0-100 readiness score.",
+    "url": "tools/seo-audit-suite/",
+    "type": "Tool",
+    "tags": "5-in-1 Checker URL + Paste Mode calculator checker finder"
+  },
+  {
+    "title": "llms.txt & llms-full.txt Generator",
+    "description": "Generate spec-compliant llms.txt, llms-full.txt, and robots.txt discovery snippets with live token counts and sitemap auto-import.",
+    "url": "tools/llms-generator/",
+    "type": "Tool",
+    "tags": "AI Discovery Auto-import sitemap calculator checker finder"
+  },
+  {
+    "title": "Schema.org JSON-LD Generator",
+    "description": "Build valid Article, FAQPage, WebApplication, HowTo, Organization, and BreadcrumbList JSON-LD markup with instant copy and download.",
+    "url": "tools/schema-generator/",
+    "type": "Tool",
+    "tags": "6 Schema Types Copy & .jsonld export calculator checker finder"
+  },
+  {
     "title": "Consumer Court Fee Calculator",
     "description": "Calculate exact District, State, or National Commission filing fees under official G.S.R. 892(E) rules.",
     "url": "tools/fee-calculator/",

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="cns-base" content="/" />
+  <title>Free Schema.org JSON-LD Markup Generator (6 Types) | CheckNetSolution</title>
+  <meta name="description" content="Generate valid Google-ready JSON-LD structured data for Article, FAQPage, WebApplication, HowTo, Organization, and BreadcrumbList schemas." />
+  <meta name="google-adsense-account" content="ca-pub-4032375955420309" />
+  <link rel="canonical" href="https://checknetsolution.com/tools/schema-generator/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="alternate" type="application/rss+xml" title="CheckNetSolution RSS Feed" href="/rss.xml" />
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:site_name" content="CheckNetSolution" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free Schema.org JSON-LD Markup Generator (6 Types) | CheckNetSolution" />
+  <meta property="og:description" content="Generate valid Google-ready JSON-LD structured data for Article, FAQPage, WebApplication, HowTo, Organization, and BreadcrumbList schemas." />
+  <meta property="og:url" content="https://checknetsolution.com/tools/schema-generator/" />
+  <meta property="og:image" content="https://checknetsolution.com/images/consumer-court-infographic.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free Schema.org JSON-LD Markup Generator (6 Types) | CheckNetSolution" />
+  <meta name="twitter:description" content="Generate valid Google-ready JSON-LD structured data for Article, FAQPage, WebApplication, HowTo, Organization, and BreadcrumbList schemas." />
+  <meta name="twitter:image" content="https://checknetsolution.com/images/consumer-court-infographic.jpg" />
+
+  <!-- Prevent theme flash -->
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('cns_theme_v1');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch(e){}
+    })();
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../../src/styles/main.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Schema.org JSON-LD Generator","url":"https://checknetsolution.com/tools/schema-generator/","applicationCategory":"DeveloperApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where should I paste generated JSON-LD schema markup?","acceptedAnswer":{"@type":"Answer","text":"Paste the full <script type=\"application/ld+json\"> block inside your HTML <head> section (or before </body>). Keep it accurate to the visible content on the same page."}},{"@type":"Question","name":"Why does Google recommend JSON-LD over Microdata?","acceptedAnswer":{"@type":"Answer","text":"JSON-LD keeps structured data cleanly separated from your HTML layout, making it easier to generate, maintain, validate, and debug without risking broken page styling."}},{"@type":"Question","name":"Can I put multiple schema blocks on one page?","acceptedAnswer":{"@type":"Answer","text":"Yes. For example, a tutorial page commonly includes Article, BreadcrumbList, and FAQPage JSON-LD blocks as long as each describes content visible to users on that page."}},{"@type":"Question","name":"How do I test if my schema markup is valid?","acceptedAnswer":{"@type":"Answer","text":"After adding the snippet to your page, test the URL or code using Google Rich Results Test (search.google.com/test/rich-results) or the Schema.org Validator."}},{"@type":"Question","name":"Does adding schema guarantee rich snippets in Google?","acceptedAnswer":{"@type":"Answer","text":"No. Valid structured data makes your page eligible for rich results and helps Google and AI systems understand your entities, but Google decides when to display enhanced snippets."}}]}</script>
+
+  <!-- Production-only GTM, GA4 & AdSense (skips localhost) -->
+  <script>
+    if (location.hostname === 'checknetsolution.com' || location.hostname === 'www.checknetsolution.com') {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WHRGP4SP';
+      document.head.appendChild(gtm);
+
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-N5M98SBL68';
+      document.head.appendChild(s);
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-N5M98SBL68');
+      var ad = document.createElement('script');
+      ad.async = true;
+      ad.crossOrigin = 'anonymous';
+      ad.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4032375955420309';
+      document.head.appendChild(ad);
+    }
+  </script>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/" class="brand" aria-label="CheckNetSolution Home">
+        <span class="brand-mark">C</span>
+        <span>CheckNet<span class="accent">Solution</span></span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/" class="">Home</a></li>
+        <li><a href="/articles/" class="">Guides</a></li>
+        <li><a href="/tools/" class="active">Free Tools</a></li>
+        <li><a href="/about/" class="">About</a></li>
+        <li><a href="/contact/" class="">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="search-trigger" data-open-search aria-label="Search guides and tools">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="search-label">Search</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <a href="/articles/?cat=saved" class="icon-btn" title="Saved Guides" aria-label="Saved Guides" style="position:relative;width:auto;padding:0 10px;gap:4px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span class="bookmark-count" style="display:none">0</span>
+        </a>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle theme"></button>
+        <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile Navigation">
+    <a href="/">Home</a>
+    <a href="/articles/">All Guides (10)</a>
+    <a href="/tools/">Free Interactive Tools (7)</a>
+    <a href="/about/">About &amp; Standards</a>
+    <a href="/contact/">Contact</a>
+  </nav>
+
+  <main>
+    
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="/tools/">Tools</a><span class="sep">/</span><span>Schema Generator</span></nav>
+    <span class="eyebrow">Rich Results • Structured Data</span>
+    <h1>Schema.org <span class="gradient-text">JSON-LD Generator</span></h1>
+    <p>Build clean, valid structured data markup for Google Search and AI engines. Supports 6 popular schema types with instant copy and <code>.jsonld</code> export.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:64px" id="schema-gen-tool">
+  <div class="contact-grid">
+    <div class="tool-shell glass">
+      <div class="form-field">
+        <label for="sg-type">Choose Schema Type</label>
+        <select id="sg-type" class="select">
+          <option value="Article">Article / BlogPosting</option>
+          <option value="FAQPage">FAQPage (Accordion Rich Snippet)</option>
+          <option value="WebApplication">WebApplication / Tool</option>
+          <option value="HowTo">HowTo (Step-by-Step Guide)</option>
+          <option value="Organization">Organization (Brand &amp; sameAs)</option>
+          <option value="BreadcrumbList">BreadcrumbList</option>
+        </select>
+      </div>
+      <div id="sg-fields"></div>
+    </div>
+
+    <div class="tool-shell glass" style="align-self:start">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <h2 style="font-family:var(--font-heading);font-size:1.22rem">JSON-LD Output</h2>
+        <div id="sg-status"></div>
+      </div>
+      <p style="font-size:0.84rem;color:var(--text-muted)">Paste this snippet inside your page's <code>&lt;head&gt;</code> tag.</p>
+      <pre class="code-out" id="sg-output"></pre>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+        <button type="button" class="btn btn-primary btn-sm" id="sg-copy-btn">Copy &lt;script&gt; Tag</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="sg-dl-btn">Download .jsonld</button>
+        <a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Google Rich Results Test ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <article class="doc-card glass" style="max-width:100%;margin-top:28px">
+    <div class="prose">
+      <h2>Which Schema Type Should You Choose?</h2>
+      <p>Structured data (<strong>Schema.org JSON-LD</strong>) helps Google Search, Bing, and AI answer engines understand exactly what a page represents instead of guessing from raw HTML.</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Schema Type</th><th>Best Used On</th><th>SEO / Rich Result Benefit</th></tr></thead>
+          <tbody>
+            <tr><td><code>Article</code></td><td>Blog posts, tutorials, news guides</td><td>Shows headline, author, publish date &amp; image signals</td></tr>
+            <tr><td><code>FAQPage</code></td><td>Pages with visible Q&amp;A sections</td><td>Helps search engines &amp; AI quote exact answers</td></tr>
+            <tr><td><code>WebApplication</code></td><td>Calculators, checkers &amp; online tools</td><td>Identifies page as a free/paid interactive utility</td></tr>
+            <tr><td><code>HowTo</code></td><td>Step-by-step instructional guides</td><td>Clarifies sequential steps cleanly for crawlers</td></tr>
+            <tr><td><code>Organization</code></td><td>Homepage &amp; About page</td><td>Strengthens brand identity &amp; <code>sameAs</code> links</td></tr>
+            <tr><td><code>BreadcrumbList</code></td><td>All inner posts, tools &amp; categories</td><td>Clean site hierarchy path in search snippets</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Where to Paste the Generated JSON-LD Code</h2>
+      <ul>
+        <li><strong>Static HTML / GitHub Pages / Vite:</strong> Paste the entire <code>&lt;script type="application/ld+json"&gt;...&lt;/script&gt;</code> block inside the page's <code>&lt;head&gt;</code> tag.</li>
+        <li><strong>WordPress:</strong> Add it using a custom HTML block, header injection plugin, or your SEO plugin's custom schema field (avoid duplicating schema already output by Yoast or Rank Math).</li>
+        <li><strong>Google Blogger:</strong> Paste post-specific markup inside the post's <strong>HTML view</strong>, or place sitewide <code>Organization</code> schema inside <strong>Theme → Edit HTML</strong> above <code>&lt;/head&gt;</code>.</li>
+        <li><strong>Next.js / React:</strong> Inject the JSON string inside a <code>&lt;script type="application/ld+json" dangerouslySetInnerHTML=... /&gt;</code> element or your metadata helper.</li>
+      </ul>
+
+      <h2>How to Test &amp; Avoid Common Mistakes</h2>
+      <ul>
+        <li><strong>Validate before indexing:</strong> Click <strong>Google Rich Results Test ↗</strong> above and paste your live URL or code snippet to verify zero critical errors.</li>
+        <li><strong>Match visible content:</strong> Only mark up facts, FAQs, steps, and ratings that visitors can actually read on that page.</li>
+        <li><strong>Use absolute HTTPS URLs:</strong> Always include <code>https://</code> in <code>url</code>, <code>image</code>, <code>logo</code>, and <code>item</code> fields.</li>
+        <li><strong>Avoid duplicate conflicting blocks:</strong> Do not paste two different <code>Article</code> or <code>Organization</code> definitions with conflicting names on the same page.</li>
+      </ul>
+
+      <h2>Semantic SEO, Entity Signals &amp; Rich Snippet Eligibility</h2>
+      <p>Beyond basic keywords, Google relies on <strong>entity disambiguation</strong> and <strong>Knowledge Graph signals</strong> to connect your brand, author, articles, and free tools. Clean <strong>JSON-LD structured data</strong> outperforms legacy Microdata and RDFa because it stays decoupled from layout markup and maps key properties explicitly (<code>headline</code>, <code>datePublished</code>, <code>dateModified</code>, <code>mainEntity</code>, and <code>itemListElement</code>).</p>
+      <p>Adding accurate <code>Organization</code> <code>sameAs</code> profiles reinforces <strong>E-E-A-T trust signals</strong>, while valid <code>FAQPage</code>, <code>HowTo</code>, <code>BreadcrumbList</code>, and <code>WebApplication</code> markup improves <strong>SERP click-through rate (CTR)</strong> and machine readability across both Google Rich Results and AI answer engines.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Where should I paste generated JSON-LD schema markup?</summary>
+          <div class="faq-answer">Paste the full <code>&lt;script type="application/ld+json"&gt;</code> block inside your HTML <code>&lt;head&gt;</code> section (or before <code>&lt;/body&gt;</code>). Keep it accurate to the visible content on the same page.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Why does Google recommend JSON-LD over Microdata?</summary>
+          <div class="faq-answer">JSON-LD keeps structured data cleanly separated from your HTML layout, making it easier to generate, maintain, validate, and debug without risking broken page styling.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I put multiple schema blocks on one page?</summary>
+          <div class="faq-answer">Yes. For example, a tutorial page commonly includes <code>Article</code>, <code>BreadcrumbList</code>, and <code>FAQPage</code> JSON-LD blocks as long as each describes content visible to users on that page.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How do I test if my schema markup is valid?</summary>
+          <div class="faq-answer">After adding the snippet to your page, test the URL or code using <strong>Google Rich Results Test</strong> or the Schema.org Validator.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Does adding schema guarantee rich snippets in Google?</summary>
+          <div class="faq-answer">No. Valid structured data makes your page eligible for rich results and helps Google and AI systems understand your entities, while Google decides when to display enhanced snippets.</div>
+        </details>
+      </div>
+    </div>
+  </article>
+</section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="brand">
+            <span class="brand-mark">C</span>
+            <span>CheckNet<span class="accent">Solution</span></span>
+          </a>
+          <p>Your digital hub for multi-domain problem solving. Practical, field-tested guides, templates, and free digital utilities across tech, networking, governance, consumer rights, and everyday problem solving.</p>
+          <p style="font-size:0.82rem;margin-top:10px">Built with static performance for GitHub Pages · <a href="/rss.xml">RSS Feed</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>Guides</h4>
+          <a href="/articles/">All 10 Guides</a>
+          <a href="/posts/file-ejagriti-consumer-complaint-mumbai-suburban-without-lawyer/">File Without a Lawyer</a>
+          <a href="/posts/consumer-court-fee-schedule-india/">Court Fee Schedule</a>
+          <a href="/posts/e-jagriti-application-reverted-how-to-fix-scrutiny-remarks/">Fix Reverted Case</a>
+        </div>
+        <div class="footer-col">
+          <h4>Free Tools</h4>
+          <a href="/tools/seo-audit-suite/">All-in-One SEO & AI File Checker</a>
+          <a href="/tools/llms-generator/">llms.txt & llms-full.txt Generator</a>
+          <a href="/tools/schema-generator/">Schema.org JSON-LD Generator</a>
+          <a href="/tools/fee-calculator/">Consumer Court Fee Calculator</a>
+          <a href="/tools/jurisdiction-checker/">Mumbai Suburban Jurisdiction Checker</a>
+          <a href="/tools/filing-checklist/">Filing Checklist & Revert Reply Builder</a>
+          <a href="/tools/pincode-finder/">India Pincode Finder</a>
+        </div>
+        <div class="footer-col">
+          <h4>Policies &amp; Info</h4>
+          <a href="/about/">About Us</a>
+          <a href="/contact/">Contact Us</a>
+          <a href="/privacy-policy/">Privacy Policy</a>
+          <a href="/terms/">Terms of Service</a>
+          <a href="/refund-policy/">Refund Policy</a>
+          <a href="/disclaimer/">Legal Disclaimer</a>
+          <a href="https://www.linkedin.com/in/balachandar-nadar" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 CheckNetSolution. Maintained by Balachandar Nadar.</span>
+        <span>Independent multi-domain educational hub. Solutions are informational and not professional legal advice.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Global Search Modal (Ctrl+K) -->
+  <div class="modal-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-label="Search CheckNetSolution">
+    <div class="search-modal">
+      <div class="search-modal-top">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-soft)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="global-search-input" placeholder="Search guides, errors, fees, pincode, checklist…" autocomplete="off" />
+        <kbd style="font-family:var(--font-mono);font-size:0.74rem;padding:3px 7px;border-radius:6px;border:1px solid var(--border);color:var(--text-soft)">ESC</kbd>
+      </div>
+      <div class="search-modal-results" id="global-search-results"></div>
+      <div class="search-modal-foot">
+        <span>Use ↑ ↓ arrows to navigate · Enter to open</span>
+        <span>Powered by local instant index</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox-backdrop" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">&times;</button>
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="" />
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Scroll to Top -->
+  <button type="button" id="scroll-top-btn" aria-label="Scroll to top">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script type="module" src="../../src/js/app.js"></script>
+  
+  <script type="module" src="../../src/js/seo-tools.js"></script>
+</body>
+</html>
