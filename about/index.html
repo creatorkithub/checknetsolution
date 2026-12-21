@@ -42,14 +42,20 @@
   <link rel="stylesheet" href="../src/styles/main.css" />
   
 
-  <!-- Production-only GA4 & AdSense (skips localhost) -->
+  <!-- Production-only GTM, GA4 & AdSense (skips localhost) -->
   <script>
     if (location.hostname === 'checknetsolution.com' || location.hostname === 'www.checknetsolution.com') {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WHRGP4SP';
+      document.head.appendChild(gtm);
+
       var s = document.createElement('script');
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtag/js?id=G-N5M98SBL68';
       document.head.appendChild(s);
-      window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-N5M98SBL68');
@@ -149,6 +155,7 @@
           <strong style="font-size:1.05rem">Balachandar Nadar</strong>
           <div style="font-size:0.84rem;color:var(--cyan)">Founder & Lead Editor • Mumbai, Maharashtra, India</div>
           <p style="margin:6px 0 0;font-size:0.9rem;color:var(--text-muted)">Multidisciplinary problem solver bridging consumer legal procedures, practical web tools, and clear step-by-step documentation for Indian citizens.</p>
+          <a href="https://www.linkedin.com/in/balachandar-nadar" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="margin-top:10px">Connect on LinkedIn →</a>
         </div>
       </div>
     </div>
@@ -189,6 +196,7 @@
           <a href="/terms/">Terms of Service</a>
           <a href="/refund-policy/">Refund Policy</a>
           <a href="/disclaimer/">Legal Disclaimer</a>
+          <a href="https://www.linkedin.com/in/balachandar-nadar" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
       </div>
       <div class="footer-bottom">

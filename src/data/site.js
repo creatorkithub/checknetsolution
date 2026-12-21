@@ -11,9 +11,11 @@ export const SITE = {
     name: 'Balachandar Nadar',
     role: 'Founder & Lead Editor',
     location: 'Mumbai, Maharashtra, India',
+    linkedin: 'https://www.linkedin.com/in/balachandar-nadar',
     bio: 'Multidisciplinary problem solver bridging consumer legal procedures, practical web tools, and clear step-by-step documentation for Indian citizens.'
   },
   ga4Id: 'G-N5M98SBL68',
+  gtmId: 'GTM-WHRGP4SP',
   adsensePubId: 'pub-4032375955420309',
   bundleUrl:
     'https://peerseek.io/balachandar/products/Fvxgcg/consumer-complaint-format--document-filing-bundle',

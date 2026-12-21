@@ -256,14 +256,20 @@ function renderLayout({
   <link rel="stylesheet" href="${relPrefix}src/styles/main.css" />
   ${schemas}
 
-  <!-- Production-only GA4 & AdSense (skips localhost) -->
+  <!-- Production-only GTM, GA4 & AdSense (skips localhost) -->
   <script>
     if (location.hostname === 'checknetsolution.com' || location.hostname === 'www.checknetsolution.com') {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      var gtm = document.createElement('script');
+      gtm.async = true;
+      gtm.src = 'https://www.googletagmanager.com/gtm.js?id=${SITE.gtmId}';
+      document.head.appendChild(gtm);
+
       var s = document.createElement('script');
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtag/js?id=${SITE.ga4Id}';
       document.head.appendChild(s);
-      window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', '${SITE.ga4Id}');${robots === 'noindex' ? '' : `
@@ -354,6 +360,7 @@ function renderLayout({
           <a href="${BASE}terms/">Terms of Service</a>
           <a href="${BASE}refund-policy/">Refund Policy</a>
           <a href="${BASE}disclaimer/">Legal Disclaimer</a>
+          <a href="${SITE.author.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
       </div>
       <div class="footer-bottom">
@@ -476,7 +483,8 @@ writeFile(
         '@type': 'Organization',
         name: SITE.name,
         url: SITE.url,
-        founder: { '@type': 'Person', name: SITE.author.name },
+        founder: { '@type': 'Person', name: SITE.author.name, sameAs: [SITE.author.linkedin] },
+        sameAs: [SITE.author.linkedin],
         email: SITE.email
       }
     ],
@@ -743,8 +751,8 @@ posts.forEach((post, idx) => {
       image: absoluteUrl(post.cover),
       datePublished: post.published,
       dateModified: post.updated,
-      author: { '@type': 'Person', name: SITE.author.name },
-      publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+      author: { '@type': 'Person', name: SITE.author.name, sameAs: [SITE.author.linkedin] },
+      publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, sameAs: [SITE.author.linkedin] },
       mainEntityOfPage: absoluteUrl(`posts/${post.slug}/`)
     },
     {
@@ -1271,6 +1279,7 @@ writeFile(
           <strong style="font-size:1.05rem">${SITE.author.name}</strong>
           <div style="font-size:0.84rem;color:var(--cyan)">${SITE.author.role} • ${SITE.author.location}</div>
           <p style="margin:6px 0 0;font-size:0.9rem;color:var(--text-muted)">${SITE.author.bio}</p>
+          <a href="${SITE.author.linkedin}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="margin-top:10px">Connect on LinkedIn →</a>
         </div>
       </div>
     </div>
