@@ -1035,11 +1035,14 @@ writeFile(
     <div id="suite-url-panel">
       <label class="tool-label" for="suite-url">Website Origin / URL</label>
       <div class="po-search-row">
-        <input id="suite-url" type="url" class="input" placeholder="https://example.com" value="https://checknetsolution.com" />
+        <input id="suite-url" type="text" inputmode="url" class="input" placeholder="https://example.com" />
         <button type="button" class="btn btn-primary" id="suite-run-btn">Run 5-File Audit</button>
-        <button type="button" class="btn btn-secondary" id="suite-demo-btn">Test This Site</button>
+        <button type="button" class="btn btn-ghost" id="suite-clear-btn">Clear</button>
       </div>
-      <p style="font-size:0.82rem;color:var(--text-soft);margin-top:10px">Checks <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/llms.txt</code>, <code>/llms-full.txt</code>, and <code>/rss.xml</code> in parallel.</p>
+      <p style="font-size:0.82rem;color:var(--text-soft);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center">
+        <span>Checks <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/llms.txt</code>, <code>/llms-full.txt</code>, and <code>/rss.xml</code> in parallel.</span>
+        <button type="button" id="suite-demo-btn" style="background:none;border:none;padding:0;color:var(--cyan);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer">Try CheckNetSolution example</button>
+      </p>
     </div>
 
     <div id="suite-paste-panel" style="display:none">
@@ -1068,6 +1071,7 @@ writeFile(
     <div><strong style="font-family:var(--font-heading)">Missing llms.txt or JSON-LD Schema?</strong><div style="font-size:0.88rem;color:var(--text-muted)">Generate clean, spec-compliant files in seconds with our companion free tools.</div></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <a href="${BASE}tools/llms-generator/" class="btn btn-primary btn-sm">Generate llms.txt →</a>
+      <a href="${BASE}tools/rss-generator/" class="btn btn-secondary btn-sm">Generate rss.xml →</a>
       <a href="${BASE}tools/schema-generator/" class="btn btn-secondary btn-sm">Schema Generator →</a>
     </div>
   </div>
@@ -1076,7 +1080,7 @@ writeFile(
     <div class="prose">
       <h2>How to Use This 5-in-1 SEO &amp; AI File Checker</h2>
       <ol>
-        <li><strong>Enter your root domain URL</strong> (for example <code>https://yourdomain.com</code>) in the Live Website URL tab and click <strong>Run 5-File Audit</strong>. You can also click <strong>Test This Site</strong> to see a live 100/100 example.</li>
+        <li><strong>Enter your root domain URL</strong> (for example <code>https://yourdomain.com</code>) in the Live Website URL tab and click <strong>Run 5-File Audit</strong>. You can also click <strong>Try CheckNetSolution example</strong> below the box to preview a live 100/100 audit.</li>
         <li><strong>Review the 0-100 readiness score</strong> for each file. Every card lists exact metrics (URL count, link count, token estimate, HTML leaks) plus actionable pass, warn, or fail notes.</li>
         <li><strong>Use Paste Raw Content mode</strong> if a firewall or CORS policy blocks live browser fetching, or if you want to validate a draft before uploading it.</li>
         <li><strong>Export your audit report</strong> as Markdown (<code>.md</code>) or JSON to share with developers, clients, or your SEO checklist.</li>
@@ -1186,13 +1190,29 @@ writeFile(
 </section>
 <section class="container" style="padding-bottom:64px" id="llms-gen-tool">
   <div class="tool-shell glass">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px">
-      <h2 style="font-family:var(--font-heading);font-size:1.28rem">1. Auto-Import from Sitemap (Optional)</h2>
-      <button type="button" class="btn btn-secondary btn-sm" id="lg-load-cns">Load CheckNetSolution Example</button>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px">
+      <h2 style="font-family:var(--font-heading);font-size:1.28rem">1. Auto-Import from Website or Sitemap (Optional)</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="lg-clear-btn">Clear Site</button>
     </div>
-    <div class="po-search-row" style="margin-bottom:24px">
-      <input id="lg-import-url" type="url" class="input" placeholder="https://yourdomain.com/sitemap.xml" />
-      <button type="button" class="btn btn-primary" id="lg-import-btn">Import from Sitemap</button>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 14px;margin-bottom:12px">
+      <div class="seo-tabs" style="margin-bottom:0">
+        <button type="button" class="seo-tab active" data-lg-import-mode="website">Website URL</button>
+        <button type="button" class="seo-tab" data-lg-import-mode="sitemap">Sitemap XML</button>
+      </div>
+      <span style="font-size:0.84rem;color:var(--text-soft)">
+        Or <button type="button" id="lg-load-cns" style="background:none;border:none;padding:0;color:var(--cyan);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer">try CheckNetSolution example</button>
+      </span>
+    </div>
+    <div class="po-search-row" style="margin-bottom:10px">
+      <input id="lg-import-url" type="text" inputmode="url" class="input" placeholder="https://yourdomain.com (or domain.com)" />
+      <button type="button" class="btn btn-primary" id="lg-import-btn">Import Website</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:22px">
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.88rem;line-height:1.45;color:var(--text-muted);cursor:pointer">
+        <input type="checkbox" id="lg-fetch-meta" checked style="accent-color:var(--cyan);margin-top:3px;flex-shrink:0" />
+        <span>Auto-fetch meta descriptions &amp; titles from each page (also fills Site Details from homepage)</span>
+      </label>
+      <div id="lg-import-status" style="font-size:0.84rem;color:var(--text-soft)" aria-live="polite"></div>
     </div>
 
     <h2 style="font-family:var(--font-heading);font-size:1.28rem;margin-bottom:14px">2. Site Details</h2>
@@ -1204,13 +1224,17 @@ writeFile(
       <div class="form-field"><label for="lg-desc">Short Summary (Blockquote)</label><input id="lg-desc" class="input" value="Concise description of what your website, docs, or product offers." /></div>
       <div class="form-field"><label for="lg-section">Section Heading (H2)</label><input id="lg-section" class="input" value="Key Pages" /></div>
     </div>
-    <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.9rem;margin-bottom:22px;cursor:pointer">
-      <input type="checkbox" id="lg-include-full" checked style="accent-color:var(--cyan)" /> Link to <code>/llms-full.txt</code> inside <code>llms.txt</code>
+    <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.9rem;line-height:1.45;margin-bottom:22px;cursor:pointer">
+      <input type="checkbox" id="lg-include-full" checked style="accent-color:var(--cyan);margin-top:3px;flex-shrink:0" />
+      <span>Link to <code>/llms-full.txt</code> inside <code>llms.txt</code></span>
     </label>
 
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
       <h2 style="font-family:var(--font-heading);font-size:1.28rem">3. Pages &amp; Links</h2>
-      <button type="button" class="btn btn-secondary btn-sm" id="lg-add-row">+ Add Page Row</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-secondary btn-sm" id="lg-fetch-meta-btn">Fetch Meta Descriptions</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="lg-add-row">+ Add Page Row</button>
+      </div>
     </div>
     <div id="lg-rows"></div>
 
@@ -1468,6 +1492,180 @@ writeFile(
         <details class="faq-item">
           <summary>Does adding schema guarantee rich snippets in Google?</summary>
           <div class="faq-answer">No. Valid structured data makes your page eligible for rich results and helps Google and AI systems understand your entities, while Google decides when to display enhanced snippets.</div>
+        </details>
+      </div>
+    </div>
+  </article>
+</section>`
+  })
+);
+
+// New SEO Tool 4: RSS 2.0 & Atom 1.0 Feed Generator
+writeFile(
+  'tools/rss-generator/index.html',
+  renderLayout({
+    title: 'Free RSS 2.0 & Atom Feed Generator (with Auto-Import)',
+    description: 'Generate valid rss.xml and atom.xml feeds from any website URL or sitemap.xml with auto-fetched descriptions, publish dates, HTML discovery tags, and live 0-100 validation.',
+    route: 'tools/rss-generator/',
+    activeNav: 'tools',
+    includeSeoToolsJs: true,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'RSS 2.0 & Atom Feed Generator',
+        url: absoluteUrl('tools/rss-generator/'),
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'All',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: [
+          { '@type': 'Question', name: 'What is the difference between RSS 2.0 and Atom 1.0?', acceptedAnswer: { '@type': 'Answer', text: 'Both are XML syndication formats supported by modern feed readers, aggregators, and newsletters. RSS 2.0 uses <channel> and <item> with RFC-822 dates, while Atom 1.0 uses <feed> and <entry> with ISO-8601 dates.' } },
+          { '@type': 'Question', name: 'Where should I upload rss.xml on my website?', acceptedAnswer: { '@type': 'Answer', text: 'Place rss.xml (and optionally atom.xml) at your domain root so it is reachable at https://yourdomain.com/rss.xml. In GitHub Pages, Vite, Next.js, or React projects, save it inside the public/ folder.' } },
+          { '@type': 'Question', name: 'How do browsers and feed readers discover my RSS feed?', acceptedAnswer: { '@type': 'Answer', text: 'Add the <link rel="alternate" type="application/rss+xml" ...> tag from the HTML Discovery Tag tab inside the <head> section of your website pages.' } },
+          { '@type': 'Question', name: 'Why does Auto-Import pull dates from sitemap.xml?', acceptedAnswer: { '@type': 'Answer', text: 'Many static and CMS sitemaps already list <lastmod> dates alongside every URL. The generator reuses those dates (and falls back to article meta tags when available) so your feed gets valid <pubDate> values automatically.' } },
+          { '@type': 'Question', name: 'Does rss.xml help SEO and AI discovery?', acceptedAnswer: { '@type': 'Answer', text: 'While not a direct ranking factor, a clean RSS feed speeds up fresh content discovery for aggregators, Google News/Discover tools, newsletter automations, and AI research bots.' } }
+        ]
+      }
+    ],
+    body: `
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="${BASE}">Home</a><span class="sep">/</span><a href="${BASE}tools/">Tools</a><span class="sep">/</span><span>RSS Feed Generator</span></nav>
+    <span class="eyebrow">Syndication • RSS 2.0 &amp; Atom 1.0</span>
+    <h1>Free <span class="gradient-text">RSS 2.0 &amp; Atom</span> Feed Generator</h1>
+    <p>Build valid <code>rss.xml</code> and <code>atom.xml</code> feeds in seconds. Auto-import pages from any website URL or <code>sitemap.xml</code> with descriptions, dates, and live 0–100 validation.</p>
+  </div>
+</section>
+<section class="container" style="padding-bottom:64px" id="rss-gen-tool">
+  <div class="tool-shell glass">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px">
+      <h2 style="font-family:var(--font-heading);font-size:1.28rem">1. Auto-Import from Website or Sitemap (Optional)</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="rg-clear-btn">Clear Site</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 14px;margin-bottom:12px">
+      <div class="seo-tabs" style="margin-bottom:0">
+        <button type="button" class="seo-tab active" data-rg-import-mode="website">Website URL</button>
+        <button type="button" class="seo-tab" data-rg-import-mode="sitemap">Sitemap XML</button>
+      </div>
+      <span style="font-size:0.84rem;color:var(--text-soft)">
+        Or <button type="button" id="rg-load-cns" style="background:none;border:none;padding:0;color:var(--cyan);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer">try CheckNetSolution example</button>
+      </span>
+    </div>
+    <div class="po-search-row" style="margin-bottom:10px">
+      <input id="rg-import-url" type="text" inputmode="url" class="input" placeholder="https://yourdomain.com (or domain.com)" />
+      <button type="button" class="btn btn-primary" id="rg-import-btn">Import Website</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:22px">
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.88rem;line-height:1.45;color:var(--text-muted);cursor:pointer">
+        <input type="checkbox" id="rg-fetch-meta" checked style="accent-color:var(--cyan);margin-top:3px;flex-shrink:0" />
+        <span>Auto-fetch meta descriptions, titles &amp; publish dates from each page</span>
+      </label>
+      <div id="rg-import-status" style="font-size:0.84rem;color:var(--text-soft)" aria-live="polite"></div>
+    </div>
+
+    <h2 style="font-family:var(--font-heading);font-size:1.28rem;margin-bottom:14px">2. Feed Channel Details</h2>
+    <div class="grid-2">
+      <div class="form-field"><label for="rg-title">Site / Feed Title</label><input id="rg-title" class="input" value="My Website" /></div>
+      <div class="form-field"><label for="rg-url">Website Base URL</label><input id="rg-url" class="input" value="https://example.com" /></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-field"><label for="rg-feed-url">Self Feed URL (<code>rss.xml</code>)</label><input id="rg-feed-url" class="input" value="https://example.com/rss.xml" /></div>
+      <div class="form-field"><label for="rg-lang">Language Code</label><input id="rg-lang" class="input" value="en-us" placeholder="en-us" /></div>
+    </div>
+    <div class="form-field">
+      <label for="rg-desc">Channel Description</label>
+      <input id="rg-desc" class="input" value="Latest articles, guides, and practical updates." />
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 12px">
+      <h2 style="font-family:var(--font-heading);font-size:1.28rem">3. Feed Items / Posts</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-secondary btn-sm" id="rg-fetch-meta-btn">Fetch Meta &amp; Dates</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="rg-add-item">+ Add Item</button>
+      </div>
+    </div>
+    <div id="rg-items"></div>
+  </div>
+
+  <div class="tool-shell glass">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px">
+      <h2 style="font-family:var(--font-heading);font-size:1.28rem">Generated Feed Output</h2>
+      <div id="rg-stats" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+    <div class="seo-tabs">
+      <button type="button" class="seo-tab active" data-rg-tab="rss">RSS 2.0 (rss.xml)</button>
+      <button type="button" class="seo-tab" data-rg-tab="atom">Atom 1.0 (atom.xml)</button>
+      <button type="button" class="seo-tab" data-rg-tab="head">HTML &lt;head&gt; Tag</button>
+    </div>
+    <pre class="code-out" id="rg-out-rss"></pre>
+    <pre class="code-out" id="rg-out-atom" style="display:none"></pre>
+    <pre class="code-out" id="rg-out-head" style="display:none"></pre>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">
+      <button type="button" class="btn btn-primary btn-sm" id="rg-copy-rss">Copy rss.xml</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="rg-dl-rss">Download rss.xml</button>
+      <button type="button" class="btn btn-primary btn-sm" id="rg-copy-atom">Copy atom.xml</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="rg-dl-atom">Download atom.xml</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="rg-copy-head">Copy &lt;link&gt; Tags</button>
+    </div>
+  </div>
+
+  <div class="tool-next-bar glass">
+    <div><strong style="font-family:var(--font-heading)">Ready to Test Your Live Feed?</strong><div style="font-size:0.88rem;color:var(--text-muted)">Validate your generated rss.xml together with sitemap.xml, robots.txt, and llms.txt.</div></div>
+    <a href="${BASE}tools/seo-audit-suite/" class="btn btn-primary btn-sm">Open 5-in-1 Checker →</a>
+  </div>
+
+  <article class="doc-card glass" style="max-width:100%;margin-top:28px">
+    <div class="prose">
+      <h2>RSS 2.0 vs Atom 1.0: Which Feed Should You Host?</h2>
+      <p>Both formats are valid XML syndication standards supported by Feedly, Inoreader, Zapier, Make, Substack, and email-to-RSS automations. Hosting <strong>RSS 2.0</strong> at <code>/rss.xml</code> works everywhere, and adding <strong>Atom 1.0</strong> at <code>/atom.xml</code> covers readers that prefer ISO-8601 timestamps.</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Format</th><th>Root Element</th><th>Date Format</th><th>Typical URL</th></tr></thead>
+          <tbody>
+            <tr><td><strong>RSS 2.0</strong></td><td><code>&lt;rss&gt;&lt;channel&gt;</code></td><td>RFC-822 (<code>Mon, 22 Dec 2026 ... GMT</code>)</td><td><code>/rss.xml</code></td></tr>
+            <tr><td><strong>Atom 1.0</strong></td><td><code>&lt;feed xmlns="..."&gt;</code></td><td>ISO-8601 (<code>2026-12-22T00:00:00.000Z</code>)</td><td><code>/atom.xml</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Where to Upload <code>rss.xml</code> &amp; <code>atom.xml</code></h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Platform / Framework</th><th>Location</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>GitHub Pages / Vite / React</strong></td><td><code>public/rss.xml</code></td><td>Copied automatically to root during build</td></tr>
+            <tr><td><strong>Next.js / Astro</strong></td><td><code>public/rss.xml</code></td><td>Served statically at <code>/rss.xml</code></td></tr>
+            <tr><td><strong>Plain HTML (cPanel)</strong></td><td><code>public_html/rss.xml</code></td><td>Upload beside <code>index.html</code></td></tr>
+            <tr><td><strong>WordPress</strong></td><td>Built-in at <code>/feed/</code></td><td>Already generated automatically by WordPress</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>What is the difference between RSS 2.0 and Atom 1.0?</summary>
+          <div class="faq-answer">Both are XML syndication formats supported by modern feed readers and automations. RSS 2.0 uses <code>&lt;channel&gt;</code> and <code>&lt;item&gt;</code> with RFC-822 dates, while Atom 1.0 uses <code>&lt;feed&gt;</code> and <code>&lt;entry&gt;</code> with ISO-8601 dates.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Where should I upload rss.xml on my website?</summary>
+          <div class="faq-answer">Place <code>rss.xml</code> at your domain root (<code>https://yourdomain.com/rss.xml</code>). On GitHub Pages, Vite, Next.js, or React, save it inside the <code>public/</code> directory.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How do browsers and feed readers discover my RSS feed?</summary>
+          <div class="faq-answer">Paste the <code>&lt;link rel="alternate" type="application/rss+xml" ...&gt;</code> snippet from the <strong>HTML &lt;head&gt; Tag</strong> tab inside your site's <code>&lt;head&gt;</code> section.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Why does Auto-Import pull dates from sitemap.xml?</summary>
+          <div class="faq-answer">Most sitemaps include <code>&lt;lastmod&gt;</code> dates. The generator reuses those dates (and falls back to article meta tags when present) to produce valid <code>&lt;pubDate&gt;</code> entries automatically.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Does rss.xml help SEO and AI discovery?</summary>
+          <div class="faq-answer">While not a direct ranking factor, a valid RSS feed helps aggregators, news tools, newsletter workflows, and AI crawlers discover freshly published pages quickly.</div>
         </details>
       </div>
     </div>

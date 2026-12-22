@@ -108,7 +108,7 @@
   <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile Navigation">
     <a href="/">Home</a>
     <a href="/articles/">All Guides (10)</a>
-    <a href="/tools/">Free Interactive Tools (7)</a>
+    <a href="/tools/">Free Interactive Tools (8)</a>
     <a href="/about/">About &amp; Standards</a>
     <a href="/contact/">Contact</a>
   </nav>
@@ -133,11 +133,14 @@
     <div id="suite-url-panel">
       <label class="tool-label" for="suite-url">Website Origin / URL</label>
       <div class="po-search-row">
-        <input id="suite-url" type="url" class="input" placeholder="https://example.com" value="https://checknetsolution.com" />
+        <input id="suite-url" type="text" inputmode="url" class="input" placeholder="https://example.com" />
         <button type="button" class="btn btn-primary" id="suite-run-btn">Run 5-File Audit</button>
-        <button type="button" class="btn btn-secondary" id="suite-demo-btn">Test This Site</button>
+        <button type="button" class="btn btn-ghost" id="suite-clear-btn">Clear</button>
       </div>
-      <p style="font-size:0.82rem;color:var(--text-soft);margin-top:10px">Checks <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/llms.txt</code>, <code>/llms-full.txt</code>, and <code>/rss.xml</code> in parallel.</p>
+      <p style="font-size:0.82rem;color:var(--text-soft);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center">
+        <span>Checks <code>/robots.txt</code>, <code>/sitemap.xml</code>, <code>/llms.txt</code>, <code>/llms-full.txt</code>, and <code>/rss.xml</code> in parallel.</span>
+        <button type="button" id="suite-demo-btn" style="background:none;border:none;padding:0;color:var(--cyan);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer">Try CheckNetSolution example</button>
+      </p>
     </div>
 
     <div id="suite-paste-panel" style="display:none">
@@ -166,6 +169,7 @@
     <div><strong style="font-family:var(--font-heading)">Missing llms.txt or JSON-LD Schema?</strong><div style="font-size:0.88rem;color:var(--text-muted)">Generate clean, spec-compliant files in seconds with our companion free tools.</div></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <a href="/tools/llms-generator/" class="btn btn-primary btn-sm">Generate llms.txt →</a>
+      <a href="/tools/rss-generator/" class="btn btn-secondary btn-sm">Generate rss.xml →</a>
       <a href="/tools/schema-generator/" class="btn btn-secondary btn-sm">Schema Generator →</a>
     </div>
   </div>
@@ -174,7 +178,7 @@
     <div class="prose">
       <h2>How to Use This 5-in-1 SEO &amp; AI File Checker</h2>
       <ol>
-        <li><strong>Enter your root domain URL</strong> (for example <code>https://yourdomain.com</code>) in the Live Website URL tab and click <strong>Run 5-File Audit</strong>. You can also click <strong>Test This Site</strong> to see a live 100/100 example.</li>
+        <li><strong>Enter your root domain URL</strong> (for example <code>https://yourdomain.com</code>) in the Live Website URL tab and click <strong>Run 5-File Audit</strong>. You can also click <strong>Try CheckNetSolution example</strong> below the box to preview a live 100/100 audit.</li>
         <li><strong>Review the 0-100 readiness score</strong> for each file. Every card lists exact metrics (URL count, link count, token estimate, HTML leaks) plus actionable pass, warn, or fail notes.</li>
         <li><strong>Use Paste Raw Content mode</strong> if a firewall or CORS policy blocks live browser fetching, or if you want to validate a draft before uploading it.</li>
         <li><strong>Export your audit report</strong> as Markdown (<code>.md</code>) or JSON to share with developers, clients, or your SEO checklist.</li>
@@ -264,6 +268,7 @@
           <a href="/tools/seo-audit-suite/">All-in-One SEO & AI File Checker</a>
           <a href="/tools/llms-generator/">llms.txt & llms-full.txt Generator</a>
           <a href="/tools/schema-generator/">Schema.org JSON-LD Generator</a>
+          <a href="/tools/rss-generator/">RSS 2.0 & Atom Feed Generator</a>
           <a href="/tools/fee-calculator/">Consumer Court Fee Calculator</a>
           <a href="/tools/jurisdiction-checker/">Mumbai Suburban Jurisdiction Checker</a>
           <a href="/tools/filing-checklist/">Filing Checklist & Revert Reply Builder</a>

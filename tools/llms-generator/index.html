@@ -108,7 +108,7 @@
   <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile Navigation">
     <a href="/">Home</a>
     <a href="/articles/">All Guides (10)</a>
-    <a href="/tools/">Free Interactive Tools (7)</a>
+    <a href="/tools/">Free Interactive Tools (8)</a>
     <a href="/about/">About &amp; Standards</a>
     <a href="/contact/">Contact</a>
   </nav>
@@ -125,13 +125,29 @@
 </section>
 <section class="container" style="padding-bottom:64px" id="llms-gen-tool">
   <div class="tool-shell glass">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px">
-      <h2 style="font-family:var(--font-heading);font-size:1.28rem">1. Auto-Import from Sitemap (Optional)</h2>
-      <button type="button" class="btn btn-secondary btn-sm" id="lg-load-cns">Load CheckNetSolution Example</button>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px">
+      <h2 style="font-family:var(--font-heading);font-size:1.28rem">1. Auto-Import from Website or Sitemap (Optional)</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="lg-clear-btn">Clear Site</button>
     </div>
-    <div class="po-search-row" style="margin-bottom:24px">
-      <input id="lg-import-url" type="url" class="input" placeholder="https://yourdomain.com/sitemap.xml" />
-      <button type="button" class="btn btn-primary" id="lg-import-btn">Import from Sitemap</button>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 14px;margin-bottom:12px">
+      <div class="seo-tabs" style="margin-bottom:0">
+        <button type="button" class="seo-tab active" data-lg-import-mode="website">Website URL</button>
+        <button type="button" class="seo-tab" data-lg-import-mode="sitemap">Sitemap XML</button>
+      </div>
+      <span style="font-size:0.84rem;color:var(--text-soft)">
+        Or <button type="button" id="lg-load-cns" style="background:none;border:none;padding:0;color:var(--cyan);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer">try CheckNetSolution example</button>
+      </span>
+    </div>
+    <div class="po-search-row" style="margin-bottom:10px">
+      <input id="lg-import-url" type="text" inputmode="url" class="input" placeholder="https://yourdomain.com (or domain.com)" />
+      <button type="button" class="btn btn-primary" id="lg-import-btn">Import Website</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:22px">
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.88rem;line-height:1.45;color:var(--text-muted);cursor:pointer">
+        <input type="checkbox" id="lg-fetch-meta" checked style="accent-color:var(--cyan);margin-top:3px;flex-shrink:0" />
+        <span>Auto-fetch meta descriptions &amp; titles from each page (also fills Site Details from homepage)</span>
+      </label>
+      <div id="lg-import-status" style="font-size:0.84rem;color:var(--text-soft)" aria-live="polite"></div>
     </div>
 
     <h2 style="font-family:var(--font-heading);font-size:1.28rem;margin-bottom:14px">2. Site Details</h2>
@@ -143,13 +159,17 @@
       <div class="form-field"><label for="lg-desc">Short Summary (Blockquote)</label><input id="lg-desc" class="input" value="Concise description of what your website, docs, or product offers." /></div>
       <div class="form-field"><label for="lg-section">Section Heading (H2)</label><input id="lg-section" class="input" value="Key Pages" /></div>
     </div>
-    <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.9rem;margin-bottom:22px;cursor:pointer">
-      <input type="checkbox" id="lg-include-full" checked style="accent-color:var(--cyan)" /> Link to <code>/llms-full.txt</code> inside <code>llms.txt</code>
+    <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.9rem;line-height:1.45;margin-bottom:22px;cursor:pointer">
+      <input type="checkbox" id="lg-include-full" checked style="accent-color:var(--cyan);margin-top:3px;flex-shrink:0" />
+      <span>Link to <code>/llms-full.txt</code> inside <code>llms.txt</code></span>
     </label>
 
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
       <h2 style="font-family:var(--font-heading);font-size:1.28rem">3. Pages &amp; Links</h2>
-      <button type="button" class="btn btn-secondary btn-sm" id="lg-add-row">+ Add Page Row</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-secondary btn-sm" id="lg-fetch-meta-btn">Fetch Meta Descriptions</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="lg-add-row">+ Add Page Row</button>
+      </div>
     </div>
     <div id="lg-rows"></div>
 
@@ -298,6 +318,7 @@ Sitemap: https://yourdomain.com/sitemap.xml
           <a href="/tools/seo-audit-suite/">All-in-One SEO & AI File Checker</a>
           <a href="/tools/llms-generator/">llms.txt & llms-full.txt Generator</a>
           <a href="/tools/schema-generator/">Schema.org JSON-LD Generator</a>
+          <a href="/tools/rss-generator/">RSS 2.0 & Atom Feed Generator</a>
           <a href="/tools/fee-calculator/">Consumer Court Fee Calculator</a>
           <a href="/tools/jurisdiction-checker/">Mumbai Suburban Jurisdiction Checker</a>
           <a href="/tools/filing-checklist/">Filing Checklist & Revert Reply Builder</a>

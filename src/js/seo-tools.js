@@ -52,16 +52,45 @@ function normalizeOrigin(raw) {
   }
 }
 
+const corsBlockedOrigins = new Set();
+
+function resolveFetchUrl(targetUrl) {
+  try {
+    const parsed = new URL(targetUrl, location.href);
+    const isLocalHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (isLocalHost && (parsed.hostname === 'checknetsolution.com' || parsed.hostname === 'www.checknetsolution.com')) {
+      const baseClean = BASE.replace(/\/+$/, '');
+      return `${baseClean}${parsed.pathname}${parsed.search}`;
+    }
+    return parsed.href;
+  } catch {
+    return targetUrl;
+  }
+}
+
 async function fetchTextSmart(targetUrl, timeoutMs = 8500) {
+  const effectiveUrl = resolveFetchUrl(targetUrl);
   // If same origin or local preview test, fetch relative path directly first
   const candidates = [];
-  if (targetUrl.startsWith(BASE) || targetUrl.startsWith(location.origin)) {
-    candidates.push(targetUrl);
+  let isSameOrigin = false;
+  let originKey = '';
+  try {
+    const parsed = new URL(effectiveUrl, location.href);
+    isSameOrigin = parsed.origin === location.origin;
+    originKey = parsed.origin;
+  } catch {
+    isSameOrigin = effectiveUrl.startsWith(BASE);
+  }
+
+  if (isSameOrigin) {
+    candidates.push(effectiveUrl);
   } else {
+    if (!corsBlockedOrigins.has(originKey)) {
+      candidates.push(effectiveUrl);
+    }
     candidates.push(
-      targetUrl,
-      `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`,
-      `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+      `https://corsproxy.io/?url=${encodeURIComponent(effectiveUrl)}`,
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(effectiveUrl)}`
     );
   }
 
@@ -74,18 +103,167 @@ async function fetchTextSmart(targetUrl, timeoutMs = 8500) {
       clearTimeout(timer);
       if (res.ok) {
         const text = await res.text();
-        return { ok: true, status: res.status, text, viaProxy: endpoint !== targetUrl };
+        const viaProxy = endpoint !== effectiveUrl;
+        if (viaProxy && originKey) corsBlockedOrigins.add(originKey);
+        return { ok: true, status: res.status, text, viaProxy };
       }
-      if (res.status === 404 && endpoint === targetUrl) {
+      if (res.status === 404 && endpoint === effectiveUrl) {
         return { ok: false, status: 404, text: '', error: 'HTTP 404 Not Found' };
       }
       lastErr = `HTTP ${res.status}`;
     } catch (e) {
       clearTimeout(timer);
+      if (endpoint === effectiveUrl && !isSameOrigin && originKey) {
+        corsBlockedOrigins.add(originKey);
+      }
       lastErr = e.name === 'AbortError' ? 'Request timed out' : 'Blocked by CORS or network';
     }
   }
   return { ok: false, status: 0, text: '', error: lastErr };
+}
+
+function cleanMetaText(s = '') {
+  return String(s).replace(/\s+/g, ' ').trim();
+}
+
+function truncateOneLine(s = '', maxLen = 180) {
+  const clean = cleanMetaText(s);
+  if (clean.length <= maxLen) return clean;
+  const cut = clean.slice(0, maxLen - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  const safe = lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut;
+  return `${safe.replace(/[.,;:\-–—]+$/, '').trim()}…`;
+}
+
+function stripSiteSuffix(title = '', siteNameHint = '') {
+  const clean = cleanMetaText(title);
+  if (!clean) return '';
+  const parts = clean.split(/\s+[|—–]\s+|\s+-\s+/);
+  if (parts.length < 2) return clean;
+  const last = parts[parts.length - 1].trim();
+  const hint = cleanMetaText(siteNameHint).toLowerCase();
+  if (hint && last.toLowerCase() === hint) {
+    const trimmed = parts.slice(0, -1).join(' - ').trim();
+    return trimmed || clean;
+  }
+  return clean;
+}
+
+function escapeXml(s = '') {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function toDateInputValue(raw = '') {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+}
+
+function toRfc822(raw = '') {
+  const d = raw ? new Date(raw) : new Date();
+  return Number.isNaN(d.getTime()) ? new Date().toUTCString() : d.toUTCString();
+}
+
+function toIso8601(raw = '') {
+  const d = raw ? new Date(raw) : new Date();
+  return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+}
+
+function urlToTitle(rawUrl) {
+  try {
+    const p = new URL(rawUrl);
+    const seg = p.pathname.replace(/\/+$/, '').split('/').filter(Boolean).pop() || 'Home';
+    return seg.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+  } catch {
+    return rawUrl;
+  }
+}
+
+async function extractSitemapItems(rawXml, maxUrls = 25, depth = 0) {
+  const doc = new DOMParser().parseFromString(rawXml, 'application/xml');
+  if (doc.querySelector('parsererror')) return [];
+  const urlNodes = [...doc.querySelectorAll('url')];
+  if (urlNodes.length) {
+    const seen = new Set();
+    const items = [];
+    for (const node of urlNodes) {
+      const url = node.querySelector('loc')?.textContent?.trim() || '';
+      if (!url || seen.has(url)) continue;
+      seen.add(url);
+      const lastmod = toDateInputValue(node.querySelector('lastmod')?.textContent?.trim() || '');
+      items.push({ url, lastmod });
+      if (items.length >= maxUrls) break;
+    }
+    if (items.length) return items;
+  }
+
+  if (depth >= 1) return [];
+  const childMaps = [...doc.querySelectorAll('sitemap > loc')].map((n) => n.textContent.trim()).filter(Boolean).slice(0, 3);
+  if (!childMaps.length) return [];
+
+  const seen = new Set();
+  const collected = [];
+  for (const childUrl of childMaps) {
+    if (collected.length >= maxUrls) break;
+    const childRes = await fetchTextSmart(childUrl, 7500);
+    if (!childRes.ok) continue;
+    const nested = await extractSitemapItems(childRes.text, maxUrls - collected.length, depth + 1);
+    for (const item of nested) {
+      if (!seen.has(item.url)) {
+        seen.add(item.url);
+        collected.push(item);
+      }
+      if (collected.length >= maxUrls) break;
+    }
+  }
+  return collected;
+}
+
+function extractPageMeta(html = '', siteNameHint = '') {
+  if (!html || !/<(?:html|head|title|meta)\b/i.test(html)) {
+    return { siteName: '', title: '', desc: '', pubDate: '' };
+  }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const getMeta = (selector) => cleanMetaText(doc.querySelector(selector)?.getAttribute('content') || '');
+
+  const siteName = getMeta('meta[property="og:site_name" i]');
+  const rawDesc =
+    getMeta('meta[name="description" i]') ||
+    getMeta('meta[property="og:description" i]') ||
+    getMeta('meta[name="twitter:description" i]') ||
+    getMeta('meta[itemprop="description" i]');
+  const rawTitle =
+    getMeta('meta[property="og:title" i]') ||
+    cleanMetaText(doc.querySelector('title')?.textContent || '');
+
+  let rawDate =
+    getMeta('meta[property="article:published_time" i]') ||
+    getMeta('meta[property="article:modified_time" i]') ||
+    getMeta('meta[name="date" i]') ||
+    getMeta('meta[name="pubdate" i]') ||
+    getMeta('meta[itemprop="datePublished" i]') ||
+    cleanMetaText(doc.querySelector('time[datetime]')?.getAttribute('datetime') || '');
+
+  if (!rawDate) {
+    for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) {
+      const m = (script.textContent || '').match(/"date(?:Published|Modified)"\s*:\s*"([^"]+)"/);
+      if (m) { rawDate = m[1]; break; }
+    }
+  }
+
+  return {
+    siteName,
+    title: stripSiteSuffix(rawTitle, siteName || siteNameHint),
+    desc: truncateOneLine(rawDesc, 180),
+    pubDate: toDateInputValue(rawDate)
+  };
 }
 
 // =========================================================================
@@ -420,6 +598,7 @@ function initSeoAuditSuite() {
 
   const urlInput = document.getElementById('suite-url');
   const runBtn = document.getElementById('suite-run-btn');
+  const clearBtn = document.getElementById('suite-clear-btn');
   const demoBtn = document.getElementById('suite-demo-btn');
   const statusEl = document.getElementById('suite-status');
   const outputEl = document.getElementById('suite-output');
@@ -536,6 +715,14 @@ function initSeoAuditSuite() {
 
   runBtn?.addEventListener('click', () => runLiveAudit(false));
   urlInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') runLiveAudit(false); });
+  clearBtn?.addEventListener('click', () => {
+    urlInput.value = '';
+    statusEl.innerHTML = '';
+    outputEl.innerHTML = '';
+    lastResults = [];
+    lastTarget = '';
+    urlInput.focus();
+  });
   demoBtn?.addEventListener('click', () => {
     urlInput.value = 'https://checknetsolution.com';
     runLiveAudit(true);
@@ -581,6 +768,11 @@ function initLlmsGenerator() {
   const addRowBtn = document.getElementById('lg-add-row');
   const importUrl = document.getElementById('lg-import-url');
   const importBtn = document.getElementById('lg-import-btn');
+  const clearBtn = document.getElementById('lg-clear-btn');
+  const importModeTabs = [...document.querySelectorAll('[data-lg-import-mode]')];
+  const fetchMetaToggle = document.getElementById('lg-fetch-meta');
+  const fetchMetaBtn = document.getElementById('lg-fetch-meta-btn');
+  const importStatus = document.getElementById('lg-import-status');
   const fullNotes = document.getElementById('lg-full-notes');
   const outLlms = document.getElementById('lg-out-llms');
   const outFull = document.getElementById('lg-out-full');
@@ -588,11 +780,221 @@ function initLlmsGenerator() {
   const statsEl = document.getElementById('lg-stats');
   const outTabs = [...document.querySelectorAll('[data-lg-tab]')];
 
+  let fetchRunId = 0;
+  let importMode = 'website';
+
+  const setImportMode = (mode) => {
+    importMode = mode === 'sitemap' ? 'sitemap' : 'website';
+    importModeTabs.forEach((t) => t.classList.toggle('active', t.dataset.lgImportMode === importMode));
+    if (importUrl) {
+      importUrl.placeholder =
+        importMode === 'sitemap'
+          ? 'https://yourdomain.com/sitemap.xml'
+          : 'https://yourdomain.com (or domain.com)';
+    }
+    if (importBtn && !importBtn.disabled) {
+      importBtn.textContent = importMode === 'sitemap' ? 'Import Sitemap' : 'Import Website';
+    }
+  };
+
+  importModeTabs.forEach((tab) => {
+    tab.addEventListener('click', () => setImportMode(tab.dataset.lgImportMode));
+  });
+
+  const defaultImportBtnLabel = () => (importMode === 'sitemap' ? 'Import Sitemap' : 'Import Website');
+
+  const urlToTitle = (rawUrl) => {
+    try {
+      const p = new URL(rawUrl);
+      const seg = p.pathname.replace(/\/+$/, '').split('/').filter(Boolean).pop() || 'Home';
+      return seg.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+    } catch {
+      return rawUrl;
+    }
+  };
+
+  const extractSitemapEntries = async (rawXml, maxUrls = 25, depth = 0) => {
+    const doc = new DOMParser().parseFromString(rawXml, 'application/xml');
+    if (doc.querySelector('parsererror')) return [];
+    const locs = [...doc.querySelectorAll('url > loc')].map((n) => n.textContent.trim()).filter(Boolean);
+    if (locs.length) return [...new Set(locs)].slice(0, maxUrls);
+
+    if (depth >= 1) return [];
+    const childMaps = [...doc.querySelectorAll('sitemap > loc')].map((n) => n.textContent.trim()).filter(Boolean).slice(0, 3);
+    if (!childMaps.length) return [];
+
+    const collected = [];
+    for (const childUrl of childMaps) {
+      if (collected.length >= maxUrls) break;
+      const childRes = await fetchTextSmart(childUrl, 7500);
+      if (!childRes.ok) continue;
+      const nested = await extractSitemapEntries(childRes.text, maxUrls - collected.length, depth + 1);
+      for (const u of nested) {
+        if (!collected.includes(u)) collected.push(u);
+        if (collected.length >= maxUrls) break;
+      }
+    }
+    return collected;
+  };
+
+  const extractLinksFromHomepage = (html, origin, maxUrls = 25) => {
+    if (!html || !/<(?:html|body|a)\b/i.test(html)) return [];
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const seen = new Set();
+    const results = [];
+
+    const normKey = (u) => {
+      try {
+        const parsed = new URL(u);
+        return `${parsed.origin}${parsed.pathname.replace(/\/+$/, '') || '/'}`;
+      } catch {
+        return u;
+      }
+    };
+
+    const addItem = (href, linkLabel = '') => {
+      if (results.length >= maxUrls) return;
+      try {
+        const parsed = new URL(href, `${origin}/`);
+        if (parsed.origin !== origin || !/^https?:$/i.test(parsed.protocol)) return;
+        const path = parsed.pathname || '/';
+        if (/\.(?:png|jpe?g|gif|svg|webp|ico|css|js|mjs|json|xml|txt|pdf|zip|gz|mp3|mp4|woff2?|ttf|eot)$/i.test(path)) return;
+        if (/^\/(?:wp-admin|wp-login|wp-json|cdn-cgi|feed|cart|checkout)\b/i.test(path)) return;
+        const cleanUrl = `${parsed.origin}${path}`;
+        const key = normKey(cleanUrl);
+        if (seen.has(key)) return;
+        seen.add(key);
+        const label = cleanMetaText(linkLabel);
+        const title = path === '/' ? 'Home' : truncateOneLine(label || urlToTitle(cleanUrl), 60);
+        results.push({ title, url: cleanUrl, desc: '' });
+      } catch {}
+    };
+
+    addItem(`${origin}/`, 'Home');
+    doc.querySelectorAll('a[href]').forEach((a) => {
+      const rawHref = a.getAttribute('href') || '';
+      if (!rawHref || /^(?:#|mailto:|tel:|javascript:)/i.test(rawHref)) return;
+      addItem(rawHref, a.textContent || '');
+    });
+    return results;
+  };
+
   let rows = [
     { title: 'Home', url: 'https://example.com/', desc: 'Main landing page and overview.' },
     { title: 'Documentation', url: 'https://example.com/docs/', desc: 'Getting started guides and API references.' },
     { title: 'Blog', url: 'https://example.com/blog/', desc: 'Tutorials, updates, and practical articles.' }
   ];
+
+  const syncRowInput = (rowObj, field, value) => {
+    const idx = rows.indexOf(rowObj);
+    if (idx === -1) return;
+    rowObj[field] = value;
+    const inp = rowsWrap.querySelector(`input[data-r="${idx}"][data-f="${field}"]`);
+    if (inp && document.activeElement !== inp) inp.value = value;
+  };
+
+  const fetchMetadataForRows = async ({ overwriteTitles = false, fillSiteDetails = false } = {}) => {
+    const targets = rows.filter((r) => /^https?:\/\//i.test(r.url.trim()));
+    if (!targets.length) {
+      if (importStatus) importStatus.textContent = 'Add valid http(s) page URLs first.';
+      return showToast('Add valid http(s) page URLs first.');
+    }
+
+    const myRunId = ++fetchRunId;
+    const total = targets.length;
+    let done = 0;
+    let foundDesc = 0;
+    let emptyDesc = 0;
+    let failed = 0;
+    let siteNameHint = '';
+    let rootMetaApplied = false;
+
+    if (fetchMetaBtn) {
+      fetchMetaBtn.disabled = true;
+      fetchMetaBtn.textContent = `Fetching (0/${total})…`;
+    }
+    if (importStatus) {
+      importStatus.textContent = `Fetching meta descriptions… 0/${total}`;
+    }
+
+    const updateProgress = () => {
+      if (myRunId !== fetchRunId) return;
+      if (fetchMetaBtn) fetchMetaBtn.textContent = `Fetching (${done}/${total})…`;
+      if (importStatus) {
+        importStatus.textContent = `Fetching meta descriptions… ${done}/${total} (${foundDesc} found)`;
+      }
+    };
+
+    const isRootUrl = (rawUrl) => {
+      try {
+        const p = new URL(rawUrl);
+        return p.pathname === '/' || p.pathname === '';
+      } catch {
+        return false;
+      }
+    };
+
+    let cursor = 0;
+    const concurrency = Math.min(4, total);
+    const worker = async () => {
+      while (cursor < total && myRunId === fetchRunId) {
+        const rowObj = targets[cursor++];
+        const targetUrl = rowObj.url.trim();
+        const res = await fetchTextSmart(targetUrl, 7000);
+        if (myRunId !== fetchRunId) return;
+
+        if (!res.ok) {
+          failed += 1;
+        } else {
+          const meta = extractPageMeta(res.text, siteNameHint);
+          if (meta.siteName && !siteNameHint) siteNameHint = meta.siteName;
+
+          if (fillSiteDetails && !rootMetaApplied && isRootUrl(targetUrl)) {
+            rootMetaApplied = true;
+            if (meta.siteName) siteName.value = meta.siteName;
+            else if (meta.title) siteName.value = meta.title.split(/\s+[|—–]\s+/)[0].trim();
+            if (meta.desc) siteDesc.value = meta.desc;
+          }
+
+          if (meta.desc) {
+            syncRowInput(rowObj, 'desc', meta.desc);
+            foundDesc += 1;
+          } else {
+            emptyDesc += 1;
+          }
+
+          if (meta.title && (overwriteTitles || !rowObj.title.trim())) {
+            const isRoot = isRootUrl(targetUrl);
+            if (!isRoot) {
+              syncRowInput(rowObj, 'title', truncateOneLine(meta.title, 70));
+            }
+          }
+        }
+
+        done += 1;
+        updateProgress();
+        generate();
+      }
+    };
+
+    // Prioritize homepage first so siteNameHint is available early
+    targets.sort((a, b) => Number(isRootUrl(b.url)) - Number(isRootUrl(a.url)));
+    await Promise.all(Array.from({ length: concurrency }, worker));
+
+    if (myRunId !== fetchRunId) return;
+
+    if (fetchMetaBtn) {
+      fetchMetaBtn.disabled = false;
+      fetchMetaBtn.textContent = 'Fetch Meta Descriptions';
+    }
+
+    const notes = [];
+    if (emptyDesc > 0) notes.push(`${emptyDesc} had no meta description`);
+    if (failed > 0) notes.push(`${failed} blocked/failed`);
+    const summary = `Fetched ${foundDesc}/${total} descriptions${notes.length ? ` (${notes.join(', ')})` : ''}.`;
+    if (importStatus) importStatus.textContent = summary;
+    showToast(summary);
+  };
 
   const renderRows = () => {
     rowsWrap.innerHTML = rows
@@ -677,39 +1079,178 @@ function initLlmsGenerator() {
     generate();
   });
 
-  importBtn?.addEventListener('click', async () => {
-    const target = importUrl.value.trim();
-    if (!target) return showToast('Enter a sitemap.xml URL first.');
+  const runImport = async () => {
+    const rawTarget = (importUrl?.value || '').trim();
+    if (!rawTarget) {
+      return showToast(importMode === 'sitemap' ? 'Enter a sitemap.xml URL first.' : 'Enter a website URL first.');
+    }
+
+    fetchRunId += 1;
+    const myImportId = fetchRunId;
+    if (fetchMetaBtn) {
+      fetchMetaBtn.disabled = false;
+      fetchMetaBtn.textContent = 'Fetch Meta Descriptions';
+    }
+    importBtn.disabled = true;
     importBtn.textContent = 'Importing…';
-    const res = await fetchTextSmart(target);
-    importBtn.textContent = 'Import from Sitemap';
-    if (!res.ok) return showToast(`Could not load sitemap (${res.error}).`);
-    const doc = new DOMParser().parseFromString(res.text, 'application/xml');
-    const locs = [...doc.querySelectorAll('url > loc')].map((n) => n.textContent.trim()).filter(Boolean).slice(0, 25);
-    if (!locs.length) return showToast('No <url><loc> entries found in sitemap.');
-    rows = locs.map((u) => {
-      try {
-        const p = new URL(u);
-        const seg = p.pathname.replace(/\/+$/, '').split('/').filter(Boolean).pop() || 'Home';
-        const title = seg.replace(/[-_]+/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
-        return { title, url: u, desc: '' };
-      } catch {
-        return { title: u, url: u, desc: '' };
+
+    const looksLikeSitemap = /\.xml(?:\?|$)/i.test(rawTarget) || /sitemap/i.test(rawTarget);
+    const useSitemapFlow = importMode === 'sitemap' || looksLikeSitemap;
+
+    let importedRows = [];
+    let resolvedOrigin = '';
+    let sourceLabel = 'sitemap';
+    let homeMetaApplied = false;
+
+    const finishError = (msg) => {
+      if (myImportId !== fetchRunId) return;
+      importBtn.disabled = false;
+      importBtn.textContent = defaultImportBtnLabel();
+      if (importStatus) importStatus.textContent = msg;
+      showToast(msg);
+    };
+
+    try {
+      if (useSitemapFlow) {
+        const sitemapTarget =
+          rawTarget.startsWith('/') || /^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`;
+        if (importStatus) importStatus.textContent = 'Reading sitemap.xml…';
+        const res = await fetchTextSmart(sitemapTarget);
+        if (myImportId !== fetchRunId) return;
+        if (res.ok) {
+          const locs = await extractSitemapEntries(res.text, 25);
+          if (myImportId !== fetchRunId) return;
+          if (locs.length) {
+            importedRows = locs.map((u) => ({ title: urlToTitle(u), url: u, desc: '' }));
+            try { resolvedOrigin = new URL(locs[0]).origin; } catch {}
+          } else if (importMode === 'sitemap') {
+            return finishError('No <url><loc> entries found in sitemap.');
+          }
+        } else if (importMode === 'sitemap') {
+          return finishError(`Could not load sitemap (${res.error}).`);
+        }
       }
-    });
-    try { siteUrl.value = new URL(locs[0]).origin; } catch {}
+
+      if (!importedRows.length) {
+        const origin = normalizeOrigin(rawTarget);
+        if (!origin) return finishError('Enter a valid website URL (e.g., https://yourdomain.com).');
+        resolvedOrigin = origin;
+
+        if (importStatus) importStatus.textContent = `Scanning ${origin} for sitemap & pages…`;
+        const candidates = [];
+        const robotsRes = await fetchTextSmart(`${origin}/robots.txt`, 6000);
+        if (myImportId !== fetchRunId) return;
+        if (robotsRes.ok) {
+          for (const m of robotsRes.text.matchAll(/^Sitemap:\s*(https?:\/\/\S+)/gim)) {
+            const sUrl = m[1].trim();
+            if (!candidates.includes(sUrl)) candidates.push(sUrl);
+          }
+        }
+        for (const fallbackMap of [`${origin}/sitemap.xml`, `${origin}/sitemap_index.xml`]) {
+          if (!candidates.includes(fallbackMap)) candidates.push(fallbackMap);
+        }
+
+        for (const sUrl of candidates.slice(0, 4)) {
+          if (importStatus) importStatus.textContent = `Checking ${sUrl.replace(origin, '') || '/sitemap.xml'}…`;
+          const sRes = await fetchTextSmart(sUrl, 7000);
+          if (myImportId !== fetchRunId) return;
+          if (!sRes.ok) continue;
+          const locs = await extractSitemapEntries(sRes.text, 25);
+          if (myImportId !== fetchRunId) return;
+          if (locs.length) {
+            importedRows = locs.map((u) => ({ title: urlToTitle(u), url: u, desc: '' }));
+            sourceLabel = sUrl.replace(origin, '') || 'sitemap.xml';
+            break;
+          }
+        }
+
+        // Fallback: crawl homepage links directly if no sitemap was reachable
+        if (!importedRows.length) {
+          if (importStatus) importStatus.textContent = `No sitemap found — reading homepage links from ${origin}…`;
+          const homeRes = await fetchTextSmart(`${origin}/`, 8500);
+          if (myImportId !== fetchRunId) return;
+          if (!homeRes.ok) return finishError(`Could not reach website (${homeRes.error}).`);
+          const meta = extractPageMeta(homeRes.text);
+          if (meta.siteName) siteName.value = meta.siteName;
+          else if (meta.title) siteName.value = meta.title.split(/\s+[|—–]\s+/)[0].trim();
+          if (meta.desc) siteDesc.value = meta.desc;
+          homeMetaApplied = Boolean(meta.siteName || meta.title || meta.desc);
+          importedRows = extractLinksFromHomepage(homeRes.text, origin, 25);
+          if (importedRows.length && meta.desc) {
+            importedRows[0].desc = meta.desc;
+          }
+          sourceLabel = 'homepage links';
+        }
+      }
+    } catch {
+      return finishError('Could not import data from that URL.');
+    }
+
+    if (myImportId !== fetchRunId) return;
+    importBtn.disabled = false;
+    importBtn.textContent = defaultImportBtnLabel();
+
+    if (!importedRows.length) {
+      return finishError('No pages could be discovered from that URL.');
+    }
+
+    rows = importedRows;
+    if (resolvedOrigin) siteUrl.value = resolvedOrigin;
     renderRows();
     generate();
-    showToast(`Imported ${rows.length} URL(s) from sitemap!`);
+
+    if (fetchMetaToggle?.checked) {
+      await fetchMetadataForRows({ overwriteTitles: true, fillSiteDetails: !homeMetaApplied });
+    } else {
+      const msg = `Imported ${rows.length} URL(s) from ${sourceLabel}!`;
+      if (importStatus) importStatus.textContent = msg;
+      showToast(msg);
+    }
+  };
+
+  importBtn?.addEventListener('click', runImport);
+  importUrl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runImport();
+    }
+  });
+
+  fetchMetaBtn?.addEventListener('click', () => {
+    fetchMetadataForRows({ overwriteTitles: false, fillSiteDetails: false });
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    fetchRunId += 1;
+    if (importBtn) {
+      importBtn.disabled = false;
+      importBtn.textContent = defaultImportBtnLabel();
+    }
+    if (fetchMetaBtn) {
+      fetchMetaBtn.disabled = false;
+      fetchMetaBtn.textContent = 'Fetch Meta Descriptions';
+    }
+    if (importUrl) importUrl.value = '';
+    if (importStatus) importStatus.textContent = '';
+    siteName.value = '';
+    siteUrl.value = '';
+    siteDesc.value = '';
+    sectionName.value = 'Key Pages';
+    fullNotes.value = '';
+    rows = [{ title: '', url: '', desc: '' }];
+    renderRows();
+    generate();
+    showToast('Cleared site data.');
   });
 
   document.getElementById('lg-load-cns')?.addEventListener('click', async () => {
+    setImportMode('sitemap');
     siteName.value = 'CheckNetSolution';
     siteUrl.value = 'https://checknetsolution.com';
     siteDesc.value = 'Multi-domain problem-solving hub with practical guides and free interactive tools.';
     sectionName.value = 'Tools & Guides';
     importUrl.value = `${BASE}sitemap.xml`;
-    importBtn.click();
+    runImport();
   });
 
   document.getElementById('lg-copy-llms')?.addEventListener('click', () => copyText(outLlms.textContent, 'Copied llms.txt!'));
@@ -946,8 +1487,478 @@ function initSchemaGenerator() {
   renderFields();
 }
 
+// =========================================================================
+// 4. RSS 2.0 & Atom 1.0 Feed Generator
+// =========================================================================
+function initRssGenerator() {
+  const root = document.getElementById('rss-gen-tool');
+  if (!root) return;
+
+  const chTitle = document.getElementById('rg-title');
+  const chUrl = document.getElementById('rg-url');
+  const chFeedUrl = document.getElementById('rg-feed-url');
+  const chLang = document.getElementById('rg-lang');
+  const chDesc = document.getElementById('rg-desc');
+  const itemsWrap = document.getElementById('rg-items');
+  const addItemBtn = document.getElementById('rg-add-item');
+  const importUrl = document.getElementById('rg-import-url');
+  const importBtn = document.getElementById('rg-import-btn');
+  const clearBtn = document.getElementById('rg-clear-btn');
+  const loadCnsBtn = document.getElementById('rg-load-cns');
+  const importModeTabs = [...document.querySelectorAll('[data-rg-import-mode]')];
+  const fetchMetaToggle = document.getElementById('rg-fetch-meta');
+  const fetchMetaBtn = document.getElementById('rg-fetch-meta-btn');
+  const importStatus = document.getElementById('rg-import-status');
+  const outRss = document.getElementById('rg-out-rss');
+  const outAtom = document.getElementById('rg-out-atom');
+  const outHead = document.getElementById('rg-out-head');
+  const statsEl = document.getElementById('rg-stats');
+  const outTabs = [...document.querySelectorAll('[data-rg-tab]')];
+
+  let fetchRunId = 0;
+  let importMode = 'website';
+  const today = new Date().toISOString().slice(0, 10);
+
+  let items = [
+    {
+      title: 'Getting Started Guide',
+      url: 'https://example.com/posts/getting-started/',
+      date: today,
+      desc: 'Quick walkthrough covering setup, key features, and best practices.'
+    },
+    {
+      title: 'Release Notes & Updates',
+      url: 'https://example.com/posts/updates/',
+      date: today,
+      desc: 'Latest improvements, fixes, and announcements.'
+    }
+  ];
+
+  const defaultImportBtnLabel = () => (importMode === 'sitemap' ? 'Import Sitemap' : 'Import Website');
+
+  const setImportMode = (mode) => {
+    importMode = mode === 'sitemap' ? 'sitemap' : 'website';
+    importModeTabs.forEach((t) => t.classList.toggle('active', t.dataset.rgImportMode === importMode));
+    if (importUrl) {
+      importUrl.placeholder =
+        importMode === 'sitemap'
+          ? 'https://yourdomain.com/sitemap.xml'
+          : 'https://yourdomain.com (or domain.com)';
+    }
+    if (importBtn && !importBtn.disabled) {
+      importBtn.textContent = defaultImportBtnLabel();
+    }
+  };
+
+  importModeTabs.forEach((tab) => tab.addEventListener('click', () => setImportMode(tab.dataset.rgImportMode)));
+
+  const syncItemInput = (itemObj, field, value) => {
+    const idx = items.indexOf(itemObj);
+    if (idx === -1) return;
+    itemObj[field] = value;
+    const inp = itemsWrap.querySelector(`input[data-ri="${idx}"][data-rf="${field}"]`);
+    if (inp && document.activeElement !== inp) inp.value = value;
+  };
+
+  const renderItems = () => {
+    itemsWrap.innerHTML = items
+      .map(
+        (it, i) => `
+      <div class="dyn-box">
+        <div class="rss-item-top">
+          <input class="input" data-ri="${i}" data-rf="title" value="${escapeHtml(it.title)}" placeholder="Item / Post Title" />
+          <input class="input" type="date" data-ri="${i}" data-rf="date" value="${escapeHtml(it.date || '')}" aria-label="Publish date" />
+          <button type="button" class="btn btn-ghost btn-sm" data-del-rss="${i}" title="Remove item">×</button>
+        </div>
+        <div class="rss-item-bottom">
+          <input class="input" data-ri="${i}" data-rf="url" value="${escapeHtml(it.url)}" placeholder="https://example.com/posts/article/" />
+          <input class="input" data-ri="${i}" data-rf="desc" value="${escapeHtml(it.desc)}" placeholder="Short summary or excerpt" />
+        </div>
+      </div>`
+      )
+      .join('');
+    itemsWrap.querySelectorAll('input').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        items[Number(inp.dataset.ri)][inp.dataset.rf] = inp.value;
+        generate();
+      });
+    });
+    itemsWrap.querySelectorAll('[data-del-rss]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        items.splice(Number(btn.dataset.delRss), 1);
+        renderItems();
+        generate();
+      });
+    });
+  };
+
+  const generate = () => {
+    const title = chTitle.value.trim() || 'My Website';
+    const siteBase = (chUrl.value.trim() || 'https://example.com').replace(/\/+$/, '');
+    const feedUrl = chFeedUrl.value.trim() || `${siteBase}/rss.xml`;
+    const atomUrl = `${siteBase}/atom.xml`;
+    const lang = chLang.value.trim() || 'en-us';
+    const desc = chDesc.value.trim() || 'Latest articles, guides, and updates.';
+    const valid = items.filter((it) => it.title.trim() && it.url.trim());
+
+    const sortedDates = valid.map((it) => it.date).filter(Boolean).sort().reverse();
+    const latestDate = sortedDates[0] || today;
+
+    let rss = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+    rss += `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n`;
+    rss += `    <title>${escapeXml(title)}</title>\n`;
+    rss += `    <link>${escapeXml(siteBase)}/</link>\n`;
+    rss += `    <description>${escapeXml(desc)}</description>\n`;
+    rss += `    <language>${escapeXml(lang)}</language>\n`;
+    rss += `    <lastBuildDate>${escapeXml(toRfc822(latestDate))}</lastBuildDate>\n`;
+    rss += `    <atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml" />\n`;
+    for (const it of valid) {
+      const link = it.url.trim();
+      rss += `    <item>\n`;
+      rss += `      <title>${escapeXml(it.title.trim())}</title>\n`;
+      rss += `      <link>${escapeXml(link)}</link>\n`;
+      rss += `      <guid isPermaLink="true">${escapeXml(link)}</guid>\n`;
+      if (it.date) rss += `      <pubDate>${escapeXml(toRfc822(it.date))}</pubDate>\n`;
+      if (it.desc.trim()) rss += `      <description>${escapeXml(it.desc.trim())}</description>\n`;
+      rss += `    </item>\n`;
+    }
+    rss += `  </channel>\n</rss>\n`;
+
+    let atom = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+    atom += `<feed xmlns="http://www.w3.org/2005/Atom">\n`;
+    atom += `  <id>${escapeXml(siteBase)}/</id>\n`;
+    atom += `  <title>${escapeXml(title)}</title>\n`;
+    atom += `  <subtitle>${escapeXml(desc)}</subtitle>\n`;
+    atom += `  <updated>${escapeXml(toIso8601(latestDate))}</updated>\n`;
+    atom += `  <link href="${escapeXml(siteBase)}/" rel="alternate" />\n`;
+    atom += `  <link href="${escapeXml(atomUrl)}" rel="self" type="application/atom+xml" />\n`;
+    for (const it of valid) {
+      const link = it.url.trim();
+      const iso = toIso8601(it.date || latestDate);
+      atom += `  <entry>\n`;
+      atom += `    <id>${escapeXml(link)}</id>\n`;
+      atom += `    <title>${escapeXml(it.title.trim())}</title>\n`;
+      atom += `    <link href="${escapeXml(link)}" />\n`;
+      if (it.date) {
+        atom += `    <published>${escapeXml(iso)}</published>\n`;
+        atom += `    <updated>${escapeXml(iso)}</updated>\n`;
+      } else {
+        atom += `    <updated>${escapeXml(iso)}</updated>\n`;
+      }
+      if (it.desc.trim()) atom += `    <summary>${escapeXml(it.desc.trim())}</summary>\n`;
+      atom += `  </entry>\n`;
+    }
+    atom += `</feed>\n`;
+
+    const head =
+      `<!-- Paste inside <head> for automatic RSS & Atom discovery -->\n` +
+      `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(title)} RSS Feed" href="${escapeHtml(feedUrl)}" />\n` +
+      `<link rel="alternate" type="application/atom+xml" title="${escapeHtml(title)} Atom Feed" href="${escapeHtml(atomUrl)}" />\n`;
+
+    outRss.textContent = rss;
+    outAtom.textContent = atom;
+    outHead.textContent = head;
+
+    const rCheck = analyzeRssXml(rss);
+    const aCheck = analyzeRssXml(atom);
+    statsEl.innerHTML = `
+      <span class="pill pill-emerald">RSS 2.0 score: ${rCheck.score}/100</span>
+      <span class="pill pill-cyan">Atom score: ${aCheck.score}/100</span>
+      <span class="pill pill-indigo">${valid.length} item(s)</span>`;
+  };
+
+  const fetchMetaForItems = async ({ overwriteTitles = false, fillChannel = false } = {}) => {
+    const targets = items.filter((it) => /^https?:\/\//i.test(it.url.trim()));
+    if (!targets.length) {
+      if (importStatus) importStatus.textContent = 'Add valid http(s) item URLs first.';
+      return showToast('Add valid http(s) item URLs first.');
+    }
+
+    const myRunId = ++fetchRunId;
+    const total = targets.length;
+    let done = 0;
+    let foundDesc = 0;
+    let foundDates = 0;
+    let failed = 0;
+    let siteNameHint = chTitle.value.trim();
+
+    if (fetchMetaBtn) {
+      fetchMetaBtn.disabled = true;
+      fetchMetaBtn.textContent = `Fetching (0/${total})…`;
+    }
+    if (importStatus) importStatus.textContent = `Fetching descriptions & dates… 0/${total}`;
+
+    const isRootUrl = (u) => {
+      try { const p = new URL(u); return p.pathname === '/' || p.pathname === ''; } catch { return false; }
+    };
+
+    if (fillChannel && chUrl.value.trim()) {
+      const rootRes = await fetchTextSmart(`${chUrl.value.trim().replace(/\/+$/, '')}/`, 7000);
+      if (myRunId !== fetchRunId) return;
+      if (rootRes.ok) {
+        const rootMeta = extractPageMeta(rootRes.text);
+        if (rootMeta.siteName) { chTitle.value = rootMeta.siteName; siteNameHint = rootMeta.siteName; }
+        else if (rootMeta.title) chTitle.value = rootMeta.title.split(/\s+[|—–]\s+/)[0].trim();
+        if (rootMeta.desc) chDesc.value = rootMeta.desc;
+        generate();
+      }
+    }
+
+    let cursor = 0;
+    const concurrency = Math.min(4, total);
+    const worker = async () => {
+      while (cursor < total && myRunId === fetchRunId) {
+        const itemObj = targets[cursor++];
+        const res = await fetchTextSmart(itemObj.url.trim(), 7000);
+        if (myRunId !== fetchRunId) return;
+        if (!res.ok) {
+          failed += 1;
+        } else {
+          const meta = extractPageMeta(res.text, siteNameHint);
+          if (meta.siteName && !siteNameHint) siteNameHint = meta.siteName;
+          if (meta.desc) { syncItemInput(itemObj, 'desc', meta.desc); foundDesc += 1; }
+          if (meta.pubDate && !itemObj.date) { syncItemInput(itemObj, 'date', meta.pubDate); foundDates += 1; }
+          if (meta.title && (overwriteTitles || !itemObj.title.trim()) && !isRootUrl(itemObj.url)) {
+            syncItemInput(itemObj, 'title', truncateOneLine(meta.title, 90));
+          }
+        }
+        done += 1;
+        if (fetchMetaBtn) fetchMetaBtn.textContent = `Fetching (${done}/${total})…`;
+        if (importStatus) importStatus.textContent = `Fetching descriptions & dates… ${done}/${total} (${foundDesc} descriptions)`;
+        generate();
+      }
+    };
+
+    await Promise.all(Array.from({ length: concurrency }, worker));
+    if (myRunId !== fetchRunId) return;
+
+    if (fetchMetaBtn) {
+      fetchMetaBtn.disabled = false;
+      fetchMetaBtn.textContent = 'Fetch Meta & Dates';
+    }
+    const notes = [];
+    if (foundDates > 0) notes.push(`${foundDates} dates added`);
+    if (failed > 0) notes.push(`${failed} blocked/failed`);
+    const summary = `Fetched ${foundDesc}/${total} descriptions${notes.length ? ` (${notes.join(', ')})` : ''}.`;
+    if (importStatus) importStatus.textContent = summary;
+    showToast(summary);
+  };
+
+  const extractLinksForRss = (html, origin, maxUrls = 20) => {
+    if (!html || !/<(?:html|body|a)\b/i.test(html)) return [];
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const seen = new Set();
+    const list = [];
+    doc.querySelectorAll('a[href]').forEach((a) => {
+      if (list.length >= maxUrls) return;
+      const rawHref = a.getAttribute('href') || '';
+      if (!rawHref || /^(?:#|mailto:|tel:|javascript:)/i.test(rawHref)) return;
+      try {
+        const parsed = new URL(rawHref, `${origin}/`);
+        if (parsed.origin !== origin || !/^https?:$/i.test(parsed.protocol)) return;
+        const path = parsed.pathname || '/';
+        if (path === '/') return;
+        if (/\.(?:png|jpe?g|gif|svg|webp|ico|css|js|mjs|json|xml|txt|pdf|zip|gz|mp3|mp4|woff2?|ttf|eot)$/i.test(path)) return;
+        if (/^\/(?:wp-admin|wp-login|wp-json|cdn-cgi|feed|cart|checkout)\b/i.test(path)) return;
+        const cleanUrl = `${parsed.origin}${path}`;
+        const key = `${parsed.origin}${path.replace(/\/+$/, '')}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        const label = cleanMetaText(a.textContent || '');
+        list.push({ title: truncateOneLine(label || urlToTitle(cleanUrl), 80), url: cleanUrl, date: '', desc: '' });
+      } catch {}
+    });
+    return list;
+  };
+
+  const runImport = async () => {
+    const rawTarget = (importUrl?.value || '').trim();
+    if (!rawTarget) {
+      return showToast(importMode === 'sitemap' ? 'Enter a sitemap.xml URL first.' : 'Enter a website URL first.');
+    }
+
+    fetchRunId += 1;
+    const myImportId = fetchRunId;
+    if (fetchMetaBtn) { fetchMetaBtn.disabled = false; fetchMetaBtn.textContent = 'Fetch Meta & Dates'; }
+    importBtn.disabled = true;
+    importBtn.textContent = 'Importing…';
+
+    const looksLikeSitemap = /\.xml(?:\?|$)/i.test(rawTarget) || /sitemap/i.test(rawTarget);
+    const useSitemapFlow = importMode === 'sitemap' || looksLikeSitemap;
+
+    let imported = [];
+    let resolvedOrigin = '';
+    let sourceLabel = 'sitemap';
+
+    const finishError = (msg) => {
+      if (myImportId !== fetchRunId) return;
+      importBtn.disabled = false;
+      importBtn.textContent = defaultImportBtnLabel();
+      if (importStatus) importStatus.textContent = msg;
+      showToast(msg);
+    };
+
+    try {
+      if (useSitemapFlow) {
+        const sitemapTarget =
+          rawTarget.startsWith('/') || /^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`;
+        if (importStatus) importStatus.textContent = 'Reading sitemap.xml…';
+        const res = await fetchTextSmart(sitemapTarget);
+        if (myImportId !== fetchRunId) return;
+        if (res.ok) {
+          const entries = await extractSitemapItems(res.text, 20);
+          if (myImportId !== fetchRunId) return;
+          if (entries.length) {
+            imported = entries.map((e) => ({ title: urlToTitle(e.url), url: e.url, date: e.lastmod || '', desc: '' }));
+            try { resolvedOrigin = new URL(entries[0].url).origin; } catch {}
+          } else if (importMode === 'sitemap') {
+            return finishError('No <url><loc> entries found in sitemap.');
+          }
+        } else if (importMode === 'sitemap') {
+          return finishError(`Could not load sitemap (${res.error}).`);
+        }
+      }
+
+      if (!imported.length) {
+        const origin = normalizeOrigin(rawTarget);
+        if (!origin) return finishError('Enter a valid website URL (e.g., https://yourdomain.com).');
+        resolvedOrigin = origin;
+
+        if (importStatus) importStatus.textContent = `Scanning ${origin} for sitemap & pages…`;
+        const candidates = [];
+        const robotsRes = await fetchTextSmart(`${origin}/robots.txt`, 6000);
+        if (myImportId !== fetchRunId) return;
+        if (robotsRes.ok) {
+          for (const m of robotsRes.text.matchAll(/^Sitemap:\s*(https?:\/\/\S+)/gim)) {
+            const sUrl = m[1].trim();
+            if (!candidates.includes(sUrl)) candidates.push(sUrl);
+          }
+        }
+        for (const fallback of [`${origin}/sitemap.xml`, `${origin}/sitemap_index.xml`]) {
+          if (!candidates.includes(fallback)) candidates.push(fallback);
+        }
+        for (const sUrl of candidates.slice(0, 4)) {
+          if (importStatus) importStatus.textContent = `Checking ${sUrl.replace(origin, '') || '/sitemap.xml'}…`;
+          const sRes = await fetchTextSmart(sUrl, 7000);
+          if (myImportId !== fetchRunId) return;
+          if (!sRes.ok) continue;
+          const entries = await extractSitemapItems(sRes.text, 20);
+          if (myImportId !== fetchRunId) return;
+          if (entries.length) {
+            imported = entries.map((e) => ({ title: urlToTitle(e.url), url: e.url, date: e.lastmod || '', desc: '' }));
+            sourceLabel = sUrl.replace(origin, '') || 'sitemap.xml';
+            break;
+          }
+        }
+
+        if (!imported.length) {
+          if (importStatus) importStatus.textContent = `No sitemap found — reading homepage links from ${origin}…`;
+          const homeRes = await fetchTextSmart(`${origin}/`, 8500);
+          if (myImportId !== fetchRunId) return;
+          if (!homeRes.ok) return finishError(`Could not reach website (${homeRes.error}).`);
+          const meta = extractPageMeta(homeRes.text);
+          if (meta.siteName) chTitle.value = meta.siteName;
+          else if (meta.title) chTitle.value = meta.title.split(/\s+[|—–]\s+/)[0].trim();
+          if (meta.desc) chDesc.value = meta.desc;
+          imported = extractLinksForRss(homeRes.text, origin, 20);
+          sourceLabel = 'homepage links';
+        }
+      }
+    } catch {
+      return finishError('Could not import data from that URL.');
+    }
+
+    if (myImportId !== fetchRunId) return;
+    importBtn.disabled = false;
+    importBtn.textContent = defaultImportBtnLabel();
+
+    if (!imported.length) return finishError('No feed items could be discovered from that URL.');
+
+    // Prefer non-root URLs for RSS items if available
+    const nonRoot = imported.filter((it) => {
+      try { const p = new URL(it.url); return p.pathname !== '/' && p.pathname !== ''; } catch { return true; }
+    });
+    items = nonRoot.length ? nonRoot : imported;
+
+    if (resolvedOrigin) {
+      chUrl.value = resolvedOrigin;
+      if (!chFeedUrl.value.trim() || chFeedUrl.value.includes('example.com')) {
+        chFeedUrl.value = `${resolvedOrigin}/rss.xml`;
+      }
+    }
+
+    renderItems();
+    generate();
+
+    if (fetchMetaToggle?.checked) {
+      await fetchMetaForItems({ overwriteTitles: true, fillChannel: true });
+    } else {
+      const msg = `Imported ${items.length} item(s) from ${sourceLabel}!`;
+      if (importStatus) importStatus.textContent = msg;
+      showToast(msg);
+    }
+  };
+
+  outTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const k = tab.dataset.rgTab;
+      outTabs.forEach((t) => t.classList.toggle('active', t === tab));
+      outRss.style.display = k === 'rss' ? 'block' : 'none';
+      outAtom.style.display = k === 'atom' ? 'block' : 'none';
+      outHead.style.display = k === 'head' ? 'block' : 'none';
+    });
+  });
+
+  [chTitle, chUrl, chFeedUrl, chLang, chDesc].forEach((el) => el?.addEventListener('input', generate));
+  addItemBtn?.addEventListener('click', () => {
+    items.push({ title: '', url: '', date: today, desc: '' });
+    renderItems();
+    generate();
+  });
+  importBtn?.addEventListener('click', runImport);
+  importUrl?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runImport(); } });
+  fetchMetaBtn?.addEventListener('click', () => fetchMetaForItems({ overwriteTitles: false, fillChannel: false }));
+
+  clearBtn?.addEventListener('click', () => {
+    fetchRunId += 1;
+    if (importBtn) { importBtn.disabled = false; importBtn.textContent = defaultImportBtnLabel(); }
+    if (fetchMetaBtn) { fetchMetaBtn.disabled = false; fetchMetaBtn.textContent = 'Fetch Meta & Dates'; }
+    if (importUrl) importUrl.value = '';
+    if (importStatus) importStatus.textContent = '';
+    chTitle.value = '';
+    chUrl.value = '';
+    chFeedUrl.value = '';
+    chDesc.value = '';
+    chLang.value = 'en-us';
+    items = [{ title: '', url: '', date: today, desc: '' }];
+    renderItems();
+    generate();
+    showToast('Cleared feed data.');
+  });
+
+  loadCnsBtn?.addEventListener('click', () => {
+    setImportMode('sitemap');
+    chTitle.value = 'CheckNetSolution';
+    chUrl.value = 'https://checknetsolution.com';
+    chFeedUrl.value = 'https://checknetsolution.com/rss.xml';
+    chDesc.value = 'Multi-domain problem-solving hub with practical guides and free interactive tools.';
+    importUrl.value = `${BASE}sitemap.xml`;
+    runImport();
+  });
+
+  document.getElementById('rg-copy-rss')?.addEventListener('click', () => copyText(outRss.textContent, 'Copied rss.xml!'));
+  document.getElementById('rg-dl-rss')?.addEventListener('click', () => downloadFile('rss.xml', outRss.textContent, 'application/rss+xml;charset=utf-8'));
+  document.getElementById('rg-copy-atom')?.addEventListener('click', () => copyText(outAtom.textContent, 'Copied atom.xml!'));
+  document.getElementById('rg-dl-atom')?.addEventListener('click', () => downloadFile('atom.xml', outAtom.textContent, 'application/atom+xml;charset=utf-8'));
+  document.getElementById('rg-copy-head')?.addEventListener('click', () => copyText(outHead.textContent, 'Copied <link> discovery tags!'));
+
+  renderItems();
+  generate();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initSeoAuditSuite();
   initLlmsGenerator();
   initSchemaGenerator();
+  initRssGenerator();
 });

@@ -1042,9 +1042,8 @@ button, input, textarea, select {
   margin: 38px 0 14px;
   padding-top: 8px;
   letter-spacing: -0.015em;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: block;
+  overflow-wrap: break-word;
   scroll-margin-top: calc(var(--nav-h) + 24px);
 }
 
@@ -1055,6 +1054,8 @@ button, input, textarea, select {
   cursor: pointer;
   background: none;
   border: none;
+  margin-left: 8px;
+  vertical-align: middle;
   transition: opacity 0.15s ease, color 0.15s ease;
 }
 
@@ -2015,14 +2016,16 @@ button, input, textarea, select {
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%) translateY(20px);
+  max-width: calc(100vw - 32px);
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: 14px;
   background: var(--surface-solid);
   color: var(--text);
   border: 1px solid var(--cyan);
   box-shadow: var(--shadow-md);
   font-size: 0.88rem;
   font-weight: 600;
+  text-align: center;
   opacity: 0;
   pointer-events: none;
   z-index: 400;
@@ -2385,6 +2388,20 @@ button, input, textarea, select {
   margin-bottom: 12px;
 }
 
+.rss-item-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px auto;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.rss-item-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 8px;
+}
+
 .code-out {
   margin-top: 10px;
   padding: 16px 18px;
@@ -2409,7 +2426,44 @@ button, input, textarea, select {
 
 @media (max-width: 780px) {
   .audit-grid { grid-template-columns: minmax(0, 1fr); }
-  .dyn-row { grid-template-columns: minmax(0, 1fr); }
+  .dyn-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    margin-bottom: 12px;
+  }
+  .dyn-row [data-del-row] {
+    justify-self: end;
+    width: auto;
+    min-width: 38px;
+    padding: 4px 12px;
+  }
+  .rss-item-top,
+  .rss-item-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rss-item-top [data-del-rss] {
+    justify-self: end;
+    width: auto;
+    min-width: 38px;
+    padding: 4px 12px;
+  }
+  [data-theme="light"] .dyn-row {
+    background: rgba(15, 23, 42, 0.025);
+  }
+  .code-out {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .site-footer {
+    padding-bottom: 78px;
+  }
+  .prose h2 {
+    font-size: 1.28rem;
+    line-height: 1.35;
+  }
 }
 
 /* Print Styles — Clean Legal Guide Printing */

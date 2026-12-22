@@ -91,6 +91,13 @@
     "tags": "6 Schema Types Copy & .jsonld export calculator checker finder"
   },
   {
+    "title": "RSS 2.0 & Atom Feed Generator",
+    "description": "Create valid rss.xml and atom.xml feeds from any website URL or sitemap.xml with auto-fetched descriptions, dates, and live 0-100 validation.",
+    "url": "tools/rss-generator/",
+    "type": "Tool",
+    "tags": "RSS + Atom Auto-import + validator calculator checker finder"
+  },
+  {
     "title": "Consumer Court Fee Calculator",
     "description": "Calculate exact District, State, or National Commission filing fees under official G.S.R. 892(E) rules.",
     "url": "tools/fee-calculator/",

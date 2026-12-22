@@ -242,6 +242,16 @@ export const TOOLS = [
     stats: 'Copy & .jsonld export'
   },
   {
+    slug: 'rss-generator',
+    group: 'seo',
+    title: 'RSS 2.0 & Atom Feed Generator',
+    shortDesc: 'Create valid rss.xml and atom.xml feeds from any website URL or sitemap.xml with auto-fetched descriptions, dates, and live 0-100 validation.',
+    icon: '◉',
+    accent: 'amber',
+    badge: 'RSS + Atom',
+    stats: 'Auto-import + validator'
+  },
+  {
     slug: 'fee-calculator',
     group: 'utility',
     title: 'Consumer Court Fee Calculator',
