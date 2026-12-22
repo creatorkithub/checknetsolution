@@ -1703,7 +1703,7 @@ writeFile(
     <p>Enter the total value of goods or services paid as consideration to immediately see your commission tier and exact e-Jagriti filing fee.</p>
   </div>
 </section>
-<section class="container" style="padding-bottom:64px;max-width:920px">
+<section class="container" style="padding-bottom:64px">
   ${renderFeeCalculatorWidget(false)}
   <h2 style="font-family:var(--font-heading);margin:32px 0 12px">Full Official Fee Schedule Reference</h2>
   ${FEE_TABLE_HTML}
@@ -1758,7 +1758,7 @@ writeFile(
     <p>Type or pick your locality to verify which District Commission to select on e-Jagriti and copy the properly formatted complaint header.</p>
   </div>
 </section>
-<section class="container" style="padding-bottom:64px;max-width:920px">
+<section class="container" style="padding-bottom:64px">
   <div class="tool-shell glass" id="jurisdiction-tool">
     <label class="tool-label" for="jur-input">Search Locality / Area Name</label>
     <input type="text" id="jur-input" class="input" placeholder="e.g., Andheri, Borivali, Ghatkopar, Chembur, Dadar, Colaba…" />
@@ -1843,7 +1843,7 @@ writeFile(
     <p>Check off every item before clicking submit on e-Jagriti. Your progress saves automatically in this browser.</p>
   </div>
 </section>
-<section class="container" style="padding-bottom:64px;max-width:920px" id="checklist-tool">
+<section class="container" style="padding-bottom:64px" id="checklist-tool">
   <div class="tool-shell glass">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
       <h2 style="font-family:var(--font-heading);font-size:1.3rem">Pre-Submission Readiness</h2>
@@ -1937,7 +1937,7 @@ writeFile(
     <p>Search any 6-digit Indian PIN code or locality name for official post office branch, district, state, division, and delivery status. Handy for couriers, KYC forms, and official addresses.</p>
   </div>
 </section>
-<section class="container" style="padding-bottom:64px;max-width:940px">
+<section class="container" style="padding-bottom:64px">
   <div class="tool-shell glass" id="pincode-tool">
     <div class="po-tabs">
       <button type="button" class="po-tab active" id="po-tab-pin">Search by PIN Code</button>
